@@ -28,6 +28,7 @@ export function Onboarding() {
       tabs={false}
       topnav={false}
       className="onb"
+      noLang
       right={<LangSwitch />}
       title=""
       footer={

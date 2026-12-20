@@ -427,3 +427,6 @@ small { font-size: 12px; }
 
 .flag { width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); flex: none; }
 .lang-item { display: inline-flex; align-items: center; gap: 8px; }
+
+.lang-btn.mini { padding: 0 8px; gap: 4px; }
+@media (min-width: 1024px) { .hdr-lang { display: none; } }
