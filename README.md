@@ -22,9 +22,9 @@ Team 2 (VOLT) project for the JNU-VKU CoLab Net-Zero hackathon.
 
 | Role | Member |
 |---|---|
-| Backend, UI/UX (Figma) | Easeul Kim |
+| Backend, UI/UX (Figma) | Easeul |
 | AI Modeling | Khoa |
-| Frontend | Yejin Kim |
+| Frontend | Yejin |
 | Data | Nhan |
 
 ## Structure
