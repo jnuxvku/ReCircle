@@ -338,6 +338,26 @@ const vi: Dict = {
   'notif.tip': 'Mẹo: rửa chai và dẹp hộp trước khi đăng.',
   'notif.welcome': 'Chào mừng đến với ReCircle. Hãy chụp ảnh để chia sẻ món đồ đầu tiên.',
   'common.resetDemo': 'Đặt lại dữ liệu demo',
+
+  // login, empty states, photos
+  'login.title': 'Nhập số điện thoại',
+  'login.sub': 'Chúng tôi sẽ gửi mã xác minh cho bạn.',
+  'login.phone': 'Số điện thoại',
+  'login.invalid': 'Vui lòng nhập số điện thoại hợp lệ',
+  'login.send': 'Gửi mã',
+  'verify.title': 'Nhập mã gồm 6 chữ số',
+  'verify.sub': 'Đã gửi đến {phone}',
+  'verify.code': 'Mã xác minh',
+  'verify.invalid': 'Mã chưa đúng',
+  'verify.demo': 'Demo: dùng 123456',
+  'verify.confirm': 'Xác minh',
+  'verify.resend': 'Gửi lại mã',
+  'verify.sent': 'Đã gửi mã',
+  'home.empty': 'Không có mục nào phù hợp với bộ lọc này.',
+  'map.empty': 'Không có lượt thu gom nào phù hợp với bộ lọc này.',
+  'shares.empty': 'Chưa có gì ở đây.',
+  'write.addPhoto': 'Thêm ảnh',
+  'write.removePhoto': 'Xóa ảnh',
 }
 
 export default vi

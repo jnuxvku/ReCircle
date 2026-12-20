@@ -337,6 +337,26 @@ const ko: Dict = {
   'notif.tip': '팁: 게시하기 전에 병은 헹구고 상자는 납작하게 접어 주세요.',
   'notif.welcome': 'ReCircle에 오신 걸 환영해요. 사진을 찍어서 첫 나눔을 올려 보세요.',
   'common.resetDemo': '데모 데이터 초기화',
+
+  // login, empty states, photos
+  'login.title': '전화번호를 입력해 주세요',
+  'login.sub': '인증번호를 보내드릴게요.',
+  'login.phone': '전화번호',
+  'login.invalid': '올바른 전화번호를 입력해 주세요',
+  'login.send': '인증번호 받기',
+  'verify.title': '6자리 인증번호를 입력해 주세요',
+  'verify.sub': '{phone}(으)로 보냈어요',
+  'verify.code': '인증번호',
+  'verify.invalid': '인증번호가 맞지 않아요',
+  'verify.demo': '데모: 123456을 입력하세요',
+  'verify.confirm': '확인',
+  'verify.resend': '인증번호 다시 받기',
+  'verify.sent': '인증번호를 보냈어요',
+  'home.empty': '이 필터에 맞는 나눔이 없어요.',
+  'map.empty': '이 필터에 맞는 수거 건이 없어요.',
+  'shares.empty': '아직 아무것도 없어요.',
+  'write.addPhoto': '사진 추가',
+  'write.removePhoto': '사진 삭제',
 }
 
 export default ko

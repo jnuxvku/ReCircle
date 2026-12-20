@@ -360,6 +360,26 @@ const en = {
   'notif.tip': 'Tip: rinse bottles and flatten boxes before posting.',
   'notif.welcome': 'Welcome to ReCircle. Take a photo to share your first item.',
   'common.resetDemo': 'Reset demo data',
+
+  // login, empty states, photos
+  'login.title': 'Enter your phone number',
+  'login.sub': 'We will send you a verification code.',
+  'login.phone': 'Phone number',
+  'login.invalid': 'Enter a valid phone number',
+  'login.send': 'Send code',
+  'verify.title': 'Enter the 6-digit code',
+  'verify.sub': 'Sent to {phone}',
+  'verify.code': 'Verification code',
+  'verify.invalid': 'That code is not right',
+  'verify.demo': 'Demo: use 123456',
+  'verify.confirm': 'Verify',
+  'verify.resend': 'Resend code',
+  'verify.sent': 'Code sent',
+  'home.empty': 'No items match this filter.',
+  'map.empty': 'No pickups match this filter.',
+  'shares.empty': 'Nothing here yet.',
+  'write.addPhoto': 'Add photo',
+  'write.removePhoto': 'Remove photo',
 } as const
 
 export type Key = keyof typeof en

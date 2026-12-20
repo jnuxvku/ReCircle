@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Bell, Camera, Check, ChevronDown, CupSoda, Heart, Image as ImageIcon, Recycle, Search, Truck, Zap, Package, ShieldCheck } from 'lucide-react'
 import { Btn, CatBadge, Chip, LangSwitch, MapCanvas, MaterialIcon, Screen, ScanIcon, Toast, pinHtml, useToast } from '../components'
 import { LiveMap, toLatLng } from '../LiveMap'
 import { useI18n } from '../i18n'
 import { useStore, type Role } from '../store'
-import { agoText, postTitle } from '../helpers'
+import { agoText, fileToDataUrl, postTitle } from '../helpers'
 import { co2Of, round1, type Cat, type Post } from '../data'
 
 /* 01 Onboarding · Role */
 export function Onboarding() {
   const { t } = useI18n()
   const nav = useNavigate()
-  const { role, setRole } = useStore()
+  const { role, setRole, loggedIn } = useStore()
   const [pick, setPick] = useState<Role>(role)
   const card = (r: Role, icon: React.ReactNode, title: string, sub: string) => (
     <button type="button" className={`role-card${pick === r ? ' on' : ''}`} onClick={() => setPick(r)} aria-pressed={pick === r}>
@@ -37,12 +37,20 @@ export function Onboarding() {
           <Btn
             onClick={() => {
               setRole(pick)
-              nav(pick === 'resident' ? '/home' : '/map')
+              nav(loggedIn ? (pick === 'resident' ? '/home' : '/map') : '/login')
             }}
           >
             {t('onb.continue')}
           </Btn>
-          <Btn variant="text">{t('onb.login')}</Btn>
+          <Btn
+            variant="text"
+            onClick={() => {
+              setRole(pick)
+              nav('/login')
+            }}
+          >
+            {t('onb.login')}
+          </Btn>
         </>
       }
     >
@@ -138,6 +146,7 @@ export function Home() {
             <Chip active={filter === 'near'} onClick={() => setFilter('near')}>{t('home.within1km')}</Chip>
           </div>
           <p className="count">{t('home.count', { n: list.length })}</p>
+          {list.length === 0 && <p className="muted center pad">{t('home.empty')}</p>}
           <div className="list">
             {list.map((p) => (
               <PostRow key={p.id} post={p} active={focus === p.id} onClick={() => nav(`/post/${p.id}`)} />
@@ -158,6 +167,93 @@ export function Home() {
           </MapCanvas>
         </section>
       </div>
+    </Screen>
+  )
+}
+
+/* Phone login (demo only: no real SMS is sent) */
+const PREFIXES = [
+  { code: '+84', label: 'VN +84' },
+  { code: '+82', label: 'KR +82' },
+]
+
+export function Login() {
+  const { t } = useI18n()
+  const nav = useNavigate()
+  const [prefix, setPrefix] = useState('+84')
+  const [num, setNum] = useState('')
+  const [touched, setTouched] = useState(false)
+  const digits = num.replace(/\D/g, '').replace(/^0/, '')
+  const valid = digits.length >= 9 && digits.length <= 10
+  const go = () => {
+    setTouched(true)
+    if (valid) nav('/verify', { state: { phone: `${prefix} ${digits}` } })
+  }
+  return (
+    <Screen tabs={false} topnav={false} back title="" className="login" footer={<Btn onClick={go}>{t('login.send')}</Btn>}>
+      <h2 className="res-title">{t('login.title')}</h2>
+      <p className="muted">{t('login.sub')}</p>
+      <div className="field">
+        <span>{t('login.phone')}</span>
+        <div className="phone-row">
+          <select value={prefix} onChange={(e) => setPrefix(e.target.value)} aria-label="Country code">
+            {PREFIXES.map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
+          </select>
+          <input
+            inputMode="tel"
+            autoComplete="tel-national"
+            value={num}
+            placeholder="905 123 456"
+            onChange={(e) => setNum(e.target.value.replace(/[^\d\s]/g, ''))}
+            onKeyDown={(e) => e.key === 'Enter' && go()}
+            aria-invalid={touched && !valid}
+          />
+        </div>
+        {touched && !valid && <small className="err" role="alert">{t('login.invalid')}</small>}
+      </div>
+    </Screen>
+  )
+}
+
+export function Verify() {
+  const { t } = useI18n()
+  const nav = useNavigate()
+  const loc = useLocation()
+  const { role, logIn } = useStore()
+  const { text, show } = useToast()
+  const phone = (loc.state as { phone?: string } | null)?.phone ?? ''
+  const [code, setCode] = useState('')
+  const [bad, setBad] = useState(false)
+  const submit = () => {
+    if (code === '123456') {
+      logIn(phone)
+      nav(role === 'resident' ? '/home' : '/map', { replace: true })
+    } else setBad(true)
+  }
+  return (
+    <Screen tabs={false} topnav={false} back title="" className="login" footer={<Btn onClick={submit} disabled={code.length < 6}>{t('verify.confirm')}</Btn>}>
+      <h2 className="res-title">{t('verify.title')}</h2>
+      <p className="muted">{t('verify.sub', { phone })}</p>
+      <label className="field">
+        <span>{t('verify.code')}</span>
+        <input
+          className="code-input"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={6}
+          value={code}
+          onChange={(e) => {
+            setBad(false)
+            setCode(e.target.value.replace(/\D/g, ''))
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && code.length === 6 && submit()}
+          aria-invalid={bad}
+        />
+        {bad && <small className="err" role="alert">{t('verify.invalid')}</small>}
+      </label>
+      <small className="muted">{t('verify.demo')}</small>
+      <button type="button" className="link" onClick={() => show(t('verify.sent'))}>{t('verify.resend')}</button>
+      <Toast text={text} />
     </Screen>
   )
 }
@@ -205,12 +301,10 @@ export function Snap() {
           onChange={(ev) => {
             const f = ev.target.files?.[0]
             if (!f) return
-            const rd = new FileReader()
-            rd.onload = () => {
-              setPhoto(typeof rd.result === 'string' ? rd.result : null)
+            fileToDataUrl(f).then((src) => {
+              setPhoto(src)
               nav('/result')
-            }
-            rd.readAsDataURL(f)
+            })
           }}
         />
         <button type="button" className="sq-btn" onClick={() => fileRef.current?.click()} aria-label="Gallery"><ImageIcon size={22} /></button>
@@ -363,7 +457,9 @@ export function NotForPickup() {
 export function WritePost() {
   const { t } = useI18n()
   const nav = useNavigate()
-  const { draft, setDraft, addPost, setRole } = useStore()
+  const { draft, setDraft, addPost, setRole, photo, setPhoto } = useStore()
+  const photoInput = useRef<HTMLInputElement>(null)
+  const [photos, setPhotos] = useState<string[]>(() => (draft.photos.length ? draft.photos : photo ? [photo] : []))
   const cycle: Cat[] = ['recyclable', 'food', 'other']
   const windows = ['write.window1', 'write.window2', 'write.window3'] as const
   const [title, setTitle] = useState(draft.title || t('post.p1.title'))
@@ -379,8 +475,9 @@ export function WritePost() {
       footer={
         <Btn
           onClick={() => {
-            setDraft({ title, qty: Number(qty) || 1, kg: Number(kg) || 0.1, windowIdx: win, door })
-            addPost({ ...draft, title, qty: Number(qty) || 1, kg: Number(kg) || 0.1, windowIdx: win, door })
+            addPost({ ...draft, title, qty: Number(qty) || 1, kg: Number(kg) || 0.1, windowIdx: win, door, photos })
+            setDraft({ title: '', photos: [] })
+            setPhoto(null)
             setRole('resident')
             nav('/pickups')
           }}
@@ -390,8 +487,30 @@ export function WritePost() {
       }
     >
       <div className="photos">
-        <span className="ph"><Camera size={18} /><small>1/5</small></span>
-        <span className="ph ai"><span className="ai-mini">AI</span><CupSoda size={22} /></span>
+        <input
+          ref={photoInput}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={async (ev) => {
+            const files = Array.from(ev.target.files ?? []).slice(0, 5 - photos.length)
+            const next = await Promise.all(files.map((f) => fileToDataUrl(f)))
+            setPhotos((p) => [...p, ...next].slice(0, 5))
+            ev.target.value = ''
+          }}
+        />
+        <button type="button" className="ph" onClick={() => photoInput.current?.click()} disabled={photos.length >= 5} aria-label={t('write.addPhoto')}>
+          <Camera size={18} />
+          <small>{photos.length}/5</small>
+        </button>
+        {photos.length === 0 && <span className="ph ai"><span className="ai-mini">AI</span><CupSoda size={22} /></span>}
+        {photos.map((src, i) => (
+          <span key={i} className="ph has-img">
+            <img src={src} alt="" />
+            <button type="button" className="ph-x" aria-label={t('write.removePhoto')} onClick={() => setPhotos((p) => p.filter((_, j) => j !== i))}>×</button>
+          </span>
+        ))}
       </div>
       <label className="field">
         <span>{t('write.fTitle')}</span>

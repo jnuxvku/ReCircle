@@ -17,7 +17,7 @@ export type Role = 'resident' | 'collector'
 export type Sorted = 'yes' | 'partly' | 'no'
 export type Completed = { kg: number; sorted: Sorted }
 export type Dropoff = { confirmed: boolean; scaleKg: number }
-export type Draft = { cat: Cat; title: string; qty: number; kg: number; windowIdx: number; door: boolean }
+export type Draft = { cat: Cat; title: string; qty: number; kg: number; windowIdx: number; door: boolean; photos: string[] }
 
 type Store = {
   role: Role
@@ -48,6 +48,9 @@ type Store = {
   defaultScale: number
   favs: string[]
   toggleFav: (id: string) => void
+  loggedIn: boolean
+  phone: string
+  logIn: (phone: string) => void
   photo: string | null
   setPhoto: (src: string | null) => void
   resetDemo: () => void
@@ -64,6 +67,8 @@ type Saved = {
   routeIds: string[]
   dropoff: { confirmed: boolean; scaleKg: number | null }
   favs: string[]
+  loggedIn: boolean
+  phone: string
 }
 function loadSaved(): Partial<Saved> {
   try {
@@ -74,7 +79,7 @@ function loadSaved(): Partial<Saved> {
   }
 }
 
-const DEFAULT_DRAFT: Draft = { cat: 'recyclable', title: '', qty: 12, kg: 0.4, windowIdx: 0, door: true }
+const DEFAULT_DRAFT: Draft = { cat: 'recyclable', title: '', qty: 12, kg: 0.4, windowIdx: 0, door: true, photos: [] }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [saved] = useState(loadSaved)
@@ -87,16 +92,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [completed, setCompleted] = useState<Record<string, Completed>>(saved.completed ?? {})
   const [dropoffState, setDropoffState] = useState<{ confirmed: boolean; scaleKg: number | null }>(saved.dropoff ?? { confirmed: false, scaleKg: null })
   const [favs, setFavs] = useState<string[]>(saved.favs ?? [])
+  const [loggedIn, setLoggedIn] = useState<boolean>(saved.loggedIn ?? false)
+  const [phone, setPhone] = useState<string>(saved.phone ?? '')
   const [photo, setPhoto] = useState<string | null>(null)
 
   useEffect(() => {
     try {
-      const data: Saved = { role, posts, pickups, completed, routeIds, dropoff: dropoffState, favs }
-      localStorage.setItem(STORE_KEY, JSON.stringify(data))
+      const data: Saved = { role, posts, pickups, completed, routeIds, dropoff: dropoffState, favs, loggedIn, phone }
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(data))
+      } catch {
+        // photos can exceed the storage quota; keep everything else
+        localStorage.setItem(STORE_KEY, JSON.stringify({ ...data, posts: posts.map((p) => ({ ...p, photos: undefined })) }))
+      }
     } catch {
       /* storage can be unavailable (private mode, quota); the app still works without it */
     }
-  }, [role, posts, pickups, completed, routeIds, dropoffState, favs])
+  }, [role, posts, pickups, completed, routeIds, dropoffState, favs, loggedIn, phone])
 
   const toggleFav = useCallback((id: string) => {
     setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))
@@ -133,6 +145,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       pos: { x: 25, y: 45 },
       owner: 'me',
       status: 'posted',
+      photos: d.photos.length ? d.photos : undefined,
     }
     setPosts((ps) => [post, ...ps])
     return id
@@ -229,6 +242,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     defaultScale,
     favs,
     toggleFav,
+    loggedIn,
+    phone,
+    logIn: (ph: string) => {
+      setPhone(ph)
+      setLoggedIn(true)
+    },
     photo,
     setPhoto,
     resetDemo,

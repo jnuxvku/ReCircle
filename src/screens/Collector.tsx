@@ -104,7 +104,7 @@ export function MapScreen() {
                   </button>
                 </div>
               ) : (
-                <p className="map-hint light">{t('map.hint')}</p>
+                <p className="map-hint light">{shown.length === 0 ? t('map.empty') : t('map.hint')}</p>
               )}
             </>
           )}
@@ -122,6 +122,7 @@ export function PostDetail() {
   const { getPost, favs, toggleFav } = useStore()
   const p = getPost(id ?? '')
   const fav = p ? favs.includes(p.id) : false
+  const [shot, setShot] = useState(0)
   if (!p) return <Screen back title="">—</Screen>
   const co2 = round1(co2Of(p.material, p.kg))
   const reserved = p.status !== 'posted'
@@ -139,7 +140,18 @@ export function PostDetail() {
         </div>
       }
     >
-      <div className="hero-img"><MaterialIcon material={p.material} size={72} /></div>
+      <div className="hero-img">
+        {p.photos?.length ? <img src={p.photos[shot] ?? p.photos[0]} alt="" /> : <MaterialIcon material={p.material} size={72} />}
+      </div>
+      {p.photos && p.photos.length > 1 && (
+        <div className="thumbs">
+          {p.photos.map((src, i) => (
+            <button key={i} type="button" className={i === shot ? 'on' : ''} onClick={() => setShot(i)} aria-label={`Photo ${i + 1}`}>
+              <img src={src} alt="" />
+            </button>
+          ))}
+        </div>
+      )}
       <div className="giver">
         <span className="avatar">{p.giver.split(' ').map((w) => w[0]).join('')}</span>
         <span><b>{p.giver}</b><small className="muted block">{p.area}, Da Nang</small></span>

@@ -23,6 +23,7 @@ export type Post = {
   owner: 'me' | 'other'
   status: Status
   reservedByOther?: boolean
+  photos?: string[]
 }
 
 // Sample CO2e factors (kg CO2e avoided per kg). Placeholder values; the final ones come from EPA WARM v16.
