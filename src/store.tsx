@@ -12,6 +12,7 @@ import {
   type Post,
   type Status,
 } from './data'
+import { splitByEstimate } from './logic'
 
 export type Role = 'resident' | 'collector'
 export type Sorted = 'yes' | 'partly' | 'no'
@@ -202,10 +203,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let points = BASE_IMPACT.points
     if (dropoffState.confirmed && routeStops.length) {
       const scale = dropoffState.scaleKg ?? defaultScale
-      const est = routeStops.reduce((s, r) => s + r.kg, 0) || 1
-      routeStops.forEach((r) => {
-        const final = (scale * r.kg) / est
-        co2 += co2Of(r.post.material, final)
+      splitByEstimate(scale, routeStops).forEach((r) => {
+        co2 += co2Of(r.post.material, r.finalKg)
       })
       kg += scale
       items += routeStops.length

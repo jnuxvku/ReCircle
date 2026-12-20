@@ -357,6 +357,8 @@ const ko: Dict = {
   'shares.empty': '아직 아무것도 없어요.',
   'write.addPhoto': '사진 추가',
   'write.removePhoto': '사진 삭제',
+  'snap.analyzing': '사진을 분석하는 중…',
+  'snap.error': '사진을 분석하지 못했어요. 다시 시도해 주세요.',
 }
 
 export default ko

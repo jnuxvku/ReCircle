@@ -358,6 +358,8 @@ const vi: Dict = {
   'shares.empty': 'Chưa có gì ở đây.',
   'write.addPhoto': 'Thêm ảnh',
   'write.removePhoto': 'Xóa ảnh',
+  'snap.analyzing': 'Đang phân tích ảnh…',
+  'snap.error': 'Không thể phân tích ảnh. Vui lòng thử lại.',
 }
 
 export default vi

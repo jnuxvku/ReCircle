@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Calendar, Check, ChevronRight, Gift, Heart, MapPin, Minus, Navigation, Plus, Receipt, Scale, Search, SlidersHorizontal, Truck, Camera } from 'lucide-react'
 import { Btn, CatBadge, Chip, MapCanvas, MaterialIcon, Screen, Toast, dotHtml, pinHtml, useToast } from '../components'
 import { LiveMap, toLatLng, type MapMarker } from '../LiveMap'
+import { splitByEstimate } from '../logic'
 import { useI18n } from '../i18n'
 import { useStore, type Sorted } from '../store'
 import { agoText, postDesc, postTitle } from '../helpers'
@@ -423,8 +424,8 @@ export function DropOff() {
   const { routeStops, dropoff, setScaleKg, confirmDropoff } = useStore()
   const [receipt, setReceipt] = useState(false)
   const est = round1(routeStops.reduce((s, r) => s + r.kg, 0))
-  const estSum = routeStops.reduce((s, r) => s + r.kg, 0) || 1
-  const finals = routeStops.map((r) => ({ r, final: Math.round(((dropoff.scaleKg * r.kg) / estSum) * 100) / 100 }))
+  const split = splitByEstimate(dropoff.scaleKg, routeStops)
+  const finals = routeStops.map((r, i) => ({ r, final: split[i].finalKg }))
   const co2 = round1(finals.reduce((s, f) => s + co2Of(f.r.post.material, f.final), 0))
   return (
     <Screen

@@ -380,6 +380,8 @@ const en = {
   'shares.empty': 'Nothing here yet.',
   'write.addPhoto': 'Add photo',
   'write.removePhoto': 'Remove photo',
+  'snap.analyzing': 'Analyzing photo…',
+  'snap.error': 'Could not analyze the photo. Please try again.',
 } as const
 
 export type Key = keyof typeof en

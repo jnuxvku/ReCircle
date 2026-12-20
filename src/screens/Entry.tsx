@@ -6,6 +6,7 @@ import { LiveMap, toLatLng } from '../LiveMap'
 import { useI18n } from '../i18n'
 import { useStore, type Role } from '../store'
 import { agoText, fileToDataUrl, postTitle } from '../helpers'
+import { classifyPhoto, type ClassifyHint } from '../api'
 import { co2Of, round1, type Cat, type Post } from '../data'
 
 /* 01 Onboarding · Role */
@@ -262,20 +263,37 @@ export function Verify() {
 export function Snap() {
   const { t } = useI18n()
   const nav = useNavigate()
-  const { setPhoto } = useStore()
+  const { setPhoto, setDraft } = useStore()
   const fileRef = useRef<HTMLInputElement>(null)
+  const { text, show } = useToast()
+  const [busy, setBusy] = useState(false)
+  const analyze = async (photo: string | null, hint: ClassifyHint = 'ok') => {
+    if (busy) return
+    setBusy(true)
+    setPhoto(photo)
+    try {
+      const r = await classifyPhoto(photo, hint)
+      if (r.status === 'ok') {
+        setDraft({ cat: r.cat, kg: r.kg })
+        nav('/result')
+      } else if (r.status === 'unsure') nav('/unsure')
+      else nav('/not-for-pickup')
+    } catch {
+      show(t('snap.error'))
+      setBusy(false)
+    }
+  }
+  const analyzeRef = useRef(analyze)
+  analyzeRef.current = analyze
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === '1') {
-        setPhoto(null)
-        nav('/result')
-      }
-      if (e.key === '2') nav('/unsure')
-      if (e.key === '3') nav('/not-for-pickup')
+      if (e.key === '1') void analyzeRef.current(null, 'ok')
+      if (e.key === '2') void analyzeRef.current(null, 'unsure')
+      if (e.key === '3') void analyzeRef.current(null, 'rejected')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [nav, setPhoto])
+  }, [])
   return (
     <Screen
       dark
@@ -301,17 +319,17 @@ export function Snap() {
           onChange={(ev) => {
             const f = ev.target.files?.[0]
             if (!f) return
-            fileToDataUrl(f).then((src) => {
-              setPhoto(src)
-              nav('/result')
-            })
+            void fileToDataUrl(f).then((src) => analyze(src))
+            ev.target.value = ''
           }}
         />
         <button type="button" className="sq-btn" onClick={() => fileRef.current?.click()} aria-label="Gallery"><ImageIcon size={22} /></button>
-        <button type="button" className="shutter" onClick={() => { setPhoto(null); nav('/result') }} aria-label="Shutter" />
+        <button type="button" className="shutter" onClick={() => void analyze(null)} aria-label="Shutter" disabled={busy} />
         <button type="button" className="sq-btn" onClick={() => nav('/guide')} aria-label="Sorting guide"><Recycle size={22} /></button>
       </div>
       <p className="snap-demo">{t('snap.demo')}</p>
+      {busy && <div className="analyzing" role="status">{t('snap.analyzing')}</div>}
+      <Toast text={text} />
     </Screen>
   )
 }
