@@ -99,7 +99,6 @@ export function Home() {
       }
       right={
         <>
-          <LangSwitch compact />
           <button type="button" className="icon-btn" onClick={() => nav('/guide')} aria-label={t('home.search')}><Search size={20} /></button>
           <button type="button" className="icon-btn" aria-label="Notifications"><Bell size={20} /></button>
         </>
