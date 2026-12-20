@@ -3,7 +3,7 @@ import { I18nProvider } from './i18n'
 import { StoreProvider, useStore } from './store'
 import { AIResult, AIUnsure, Home, NotForPickup, Onboarding, Snap, WritePost } from './screens/Entry'
 import { CollectorPickups, CompletePickup, DropOff, MapScreen, PostDetail, Reserve, RouteScreen } from './screens/Collector'
-import { Admin, Guide, Impact, MyShares, PickedUp } from './screens/Resident'
+import { Admin, Guide, Impact, MyShares, Notifications, PickedUp } from './screens/Resident'
 
 function Pickups() {
   const { role } = useStore()
@@ -34,6 +34,7 @@ export default function App() {
             <Route path="/impact" element={<Impact />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/guide" element={<Guide />} />
+            <Route path="/notifications" element={<Notifications />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </HashRouter>

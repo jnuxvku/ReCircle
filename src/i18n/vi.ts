@@ -328,6 +328,16 @@ const vi: Dict = {
   'role.resident': 'Người dân',
   'role.collector': 'Người thu gom',
   'role.switch': 'Đổi vai trò',
+
+  // notifications and demo tools
+  'notif.title': 'Thông báo',
+  'notif.empty': 'Chưa có thông báo',
+  'notif.reserved': '{name} đã đặt bài đăng của bạn. Nhận hàng lúc {t}.',
+  'notif.pickup': 'Lịch thu gom lúc {t} đã được xác nhận.',
+  'notif.confirmed': 'Đã xác nhận số cân. Đã cộng {co2} kg CO₂e vào tác động của bạn.',
+  'notif.tip': 'Mẹo: rửa chai và dẹp hộp trước khi đăng.',
+  'notif.welcome': 'Chào mừng đến với ReCircle. Hãy chụp ảnh để chia sẻ món đồ đầu tiên.',
+  'common.resetDemo': 'Đặt lại dữ liệu demo',
 }
 
 export default vi

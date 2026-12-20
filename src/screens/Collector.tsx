@@ -14,11 +14,12 @@ export function MapScreen() {
   const nav = useNavigate()
   const [params] = useSearchParams()
   const dropMode = params.get('dropoff') === '1'
-  const { posts, selected, toggleSelected, setRouteIds, setRole } = useStore()
-  const [filter, setFilter] = useState<'all' | 'recyclable' | '2kg' | 'now'>('all')
+  const { posts, selected, toggleSelected, setRouteIds, setRole, favs } = useStore()
+  const [filter, setFilter] = useState<'all' | 'recyclable' | 'food' | 'other' | '2kg' | 'now' | 'near'>('all')
+  const [moreFilters, setMoreFilters] = useState(false)
   const [focus, setFocus] = useState<string>('p2')
   const feed = posts.filter((p) => p.owner === 'other')
-  const shown = feed.filter((p) => (filter === 'all' ? true : filter === 'recyclable' ? p.cat === 'recyclable' : filter === '2kg' ? p.kg >= 2 : p.status === 'posted'))
+  const shown = feed.filter((p) => (filter === 'all' ? true : filter === 'recyclable' || filter === 'food' || filter === 'other' ? p.cat === filter : filter === '2kg' ? p.kg >= 2 : filter === 'near' ? p.distM <= 1000 : p.status === 'posted'))
   const chosen = feed.filter((p) => selected.includes(p.id))
   const kg = round1(chosen.reduce((s, p) => s + p.kg, 0))
   const km = round1(chosen.length * 0.8)
@@ -26,7 +27,7 @@ export function MapScreen() {
   return (
     <Screen wide className="mapscreen" footer={undefined}>
       <div className="map-top">
-        <div className="searchbar"><Search size={18} /><span>{t('map.search')}</span><SlidersHorizontal size={18} /></div>
+        <div className="searchbar"><Search size={18} /><span>{t('map.search')}</span><button type="button" className={`icon-btn bare${moreFilters ? ' on' : ''}`} aria-pressed={moreFilters} aria-label="Filters" onClick={() => setMoreFilters((v) => !v)}><SlidersHorizontal size={18} /></button></div>
         {dropMode ? (
           <p className="map-hint"><MapPin size={14} /> {t('map.dropoffTitle')}</p>
         ) : (
@@ -35,6 +36,13 @@ export function MapScreen() {
             <Chip active={filter === 'recyclable'} onClick={() => setFilter('recyclable')}>{t('cat.recyclable')}</Chip>
             <Chip active={filter === '2kg'} onClick={() => setFilter('2kg')}>{t('map.f2kg')}</Chip>
             <Chip active={filter === 'now'} onClick={() => setFilter('now')}>{t('map.fNow')}</Chip>
+            {moreFilters && (
+              <>
+                <Chip active={filter === 'food'} onClick={() => setFilter('food')}>{t('cat.food')}</Chip>
+                <Chip active={filter === 'other'} onClick={() => setFilter('other')}>{t('cat.other')}</Chip>
+                <Chip active={filter === 'near'} onClick={() => setFilter('near')}>{t('home.within1km')}</Chip>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -73,7 +81,7 @@ export function MapScreen() {
                     <b>{postTitle(focused, t)}</b>
                     <small className="muted">{focused.area} · {focused.distM} m · {agoText(focused, t)}</small>
                     <span className="row gap"><CatBadge cat={focused.cat} /><small className="muted">≈ {focused.kg} kg</small></span>
-                    <span className="row between"><b className="green">{focused.status === 'reserved' ? t('home.reserved') : t('common.free')}</b><span className="muted heart"><Heart size={14} /> {focused.saves}</span></span>
+                    <span className="row between"><b className="green">{focused.status === 'reserved' ? t('home.reserved') : t('common.free')}</b><span className="muted heart"><Heart size={14} fill={favs.includes(focused.id) ? 'currentColor' : 'none'} /> {focused.saves + (favs.includes(focused.id) ? 1 : 0)}</span></span>
                   </span>
                 </button>
               )}
@@ -108,9 +116,9 @@ export function PostDetail() {
   const { t } = useI18n()
   const nav = useNavigate()
   const { id } = useParams()
-  const { getPost } = useStore()
+  const { getPost, favs, toggleFav } = useStore()
   const p = getPost(id ?? '')
-  const [fav, setFav] = useState(false)
+  const fav = p ? favs.includes(p.id) : false
   if (!p) return <Screen back title="">—</Screen>
   const co2 = round1(co2Of(p.material, p.kg))
   const reserved = p.status !== 'posted'
@@ -119,7 +127,7 @@ export function PostDetail() {
       tabs={false}
       back
       title=""
-      right={<button type="button" className={`icon-btn${fav ? ' fav' : ''}`} onClick={() => setFav(!fav)} aria-label="Save" aria-pressed={fav}><Heart size={20} fill={fav ? 'currentColor' : 'none'} /></button>}
+      right={<button type="button" className={`icon-btn${fav ? ' fav' : ''}`} onClick={() => p && toggleFav(p.id)} aria-label="Save" aria-pressed={fav}><Heart size={20} fill={fav ? 'currentColor' : 'none'} /></button>}
       className="detail"
       footer={
         <div className="detail-foot">
