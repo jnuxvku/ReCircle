@@ -424,3 +424,6 @@ small { font-size: 12px; }
   .detail .hdr { position: absolute; }
   .toast { bottom: 40px; }
 }
+
+.flag { width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); flex: none; }
+.lang-item { display: inline-flex; align-items: center; gap: 8px; }

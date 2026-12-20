@@ -88,6 +88,43 @@ export function useToast() {
 
 /* ---------- language switcher (globe → EN / VI / KO) ---------- */
 
+
+/* ---------- flags (inline SVG so they render on every OS) ---------- */
+
+export function Flag({ code }: { code: string }) {
+  const common = { width: 20, height: 14, viewBox: '0 0 20 14', className: 'flag', 'aria-hidden': true } as const
+  if (code === 'vi')
+    return (
+      <svg {...common}>
+        <rect width="20" height="14" fill="#da251d" />
+        <polygon fill="#ffff00" points="10,2.6 11.2,6 14.8,6 11.9,8.1 13,11.5 10,9.4 7,11.5 8.1,8.1 5.2,6 8.8,6" />
+      </svg>
+    )
+  if (code === 'ko')
+    return (
+      <svg {...common}>
+        <rect width="20" height="14" fill="#fff" />
+        <path d="M6.5 7a3.5 3.5 0 0 1 7 0z" fill="#cd2e3a" />
+        <path d="M6.5 7a3.5 3.5 0 0 0 7 0z" fill="#0047a0" />
+        <g stroke="#000" strokeWidth="0.9">
+          <path d="M2.2 2.6l2 -1.2M2.8 3.6l2 -1.2M3.4 4.6l2 -1.2" />
+          <path d="M15.8 2.6l-2 -1.2M15.2 3.6l-2 -1.2M14.6 4.6l-2 -1.2" />
+          <path d="M2.2 11.4l2 1.2M2.8 10.4l2 1.2M3.4 9.4l2 1.2" />
+          <path d="M15.8 11.4l-2 1.2M15.2 10.4l-2 1.2M14.6 9.4l-2 1.2" />
+        </g>
+      </svg>
+    )
+  return (
+    <svg {...common}>
+      <rect width="20" height="14" fill="#012169" />
+      <path d="M0 0L20 14M20 0L0 14" stroke="#fff" strokeWidth="2.4" />
+      <path d="M0 0L20 14M20 0L0 14" stroke="#c8102e" strokeWidth="1" />
+      <path d="M10 0V14M0 7H20" stroke="#fff" strokeWidth="4" />
+      <path d="M10 0V14M0 7H20" stroke="#c8102e" strokeWidth="2.2" />
+    </svg>
+  )
+}
+
 export function LangSwitch({ compact = false }: { compact?: boolean }) {
   const { lang, setLang, t } = useI18n()
   const [open, setOpen] = useState(false)
@@ -104,6 +141,7 @@ export function LangSwitch({ compact = false }: { compact?: boolean }) {
     <div className="lang" ref={ref}>
       <button type="button" className={`lang-btn${compact ? ' compact' : ''}`} aria-haspopup="listbox" aria-expanded={open} aria-label={t('lang.label')} onClick={() => setOpen((o) => !o)}>
         <Globe size={16} />
+        <Flag code={lang} />
         <span>{lang.toUpperCase()}</span>
         <ChevronDown size={14} />
       </button>
@@ -119,7 +157,10 @@ export function LangSwitch({ compact = false }: { compact?: boolean }) {
                   setOpen(false)
                 }}
               >
-                <span>{l.label}</span>
+                <span className="lang-item">
+                  <Flag code={l.code} />
+                  {l.label}
+                </span>
                 {l.code === lang && <Check size={15} />}
               </button>
             </li>
