@@ -1,0 +1,395 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Bell, Camera, Check, ChevronDown, CupSoda, Heart, Image as ImageIcon, Recycle, Search, Truck, Zap, Package, ShieldCheck } from 'lucide-react'
+import { Btn, CatBadge, Chip, LangSwitch, MapCanvas, MaterialIcon, Pin, Screen, ScanIcon, Toast, useToast } from '../components'
+import { useI18n } from '../i18n'
+import { useStore, type Role } from '../store'
+import { agoText, postTitle } from '../helpers'
+import { co2Of, round1, type Cat, type Post } from '../data'
+
+/* 01 Onboarding · Role */
+export function Onboarding() {
+  const { t } = useI18n()
+  const nav = useNavigate()
+  const { role, setRole } = useStore()
+  const [pick, setPick] = useState<Role>(role)
+  const card = (r: Role, icon: React.ReactNode, title: string, sub: string) => (
+    <button type="button" className={`role-card${pick === r ? ' on' : ''}`} onClick={() => setPick(r)} aria-pressed={pick === r}>
+      <span className="role-ic">{icon}</span>
+      <span className="role-tx">
+        <b>{title}</b>
+        <small>{sub}</small>
+      </span>
+      <span className="role-check">{pick === r && <Check size={14} />}</span>
+    </button>
+  )
+  return (
+    <Screen
+      tabs={false}
+      topnav={false}
+      className="onb"
+      right={<LangSwitch />}
+      title=""
+      footer={
+        <>
+          <Btn
+            onClick={() => {
+              setRole(pick)
+              nav(pick === 'resident' ? '/home' : '/map')
+            }}
+          >
+            {t('onb.continue')}
+          </Btn>
+          <Btn variant="text">{t('onb.login')}</Btn>
+        </>
+      }
+    >
+      <div className="onb-hero">
+        <span className="logo-big"><Recycle size={44} /></span>
+        <h2>{t('onb.title')}</h2>
+        <p>{t('onb.sub')}</p>
+      </div>
+      <p className="label">{t('onb.how')}</p>
+      <div className="stack">
+        {card('resident', <Package size={22} />, t('onb.resident'), t('onb.residentSub'))}
+        {card('collector', <Truck size={22} />, t('onb.collector'), t('onb.collectorSub'))}
+      </div>
+    </Screen>
+  )
+}
+
+/* post list row, shared by home and desktop */
+export function PostRow({ post, onClick, active }: { post: Post; onClick: () => void; active?: boolean }) {
+  const { t } = useI18n()
+  return (
+    <button type="button" className={`post-row${active ? ' active' : ''}`} onClick={onClick}>
+      <span className="thumb"><MaterialIcon material={post.material} size={30} /></span>
+      <span className="pr-main">
+        <b className="pr-title">{postTitle(post, t)}</b>
+        <small className="muted">{post.area} · {agoText(post, t)}</small>
+        <span className="pr-meta">
+          <CatBadge cat={post.cat} />
+          <small className="muted">≈ {post.kg} kg</small>
+        </span>
+        <span className="pr-foot">
+          {post.status === 'reserved' ? <span className="muted strong">{t('home.reserved')}</span> : <b className="green">{t('common.free')}</b>}
+          <span className="muted heart"><Heart size={14} /> {post.saves}</span>
+        </span>
+      </span>
+    </button>
+  )
+}
+
+/* 02 Home · Nearby feed (+ 13 Desktop) */
+export function Home() {
+  const { t } = useI18n()
+  const nav = useNavigate()
+  const { posts } = useStore()
+  const [filter, setFilter] = useState<'all' | Cat | 'near'>('all')
+  const [focus, setFocus] = useState<string | null>('p2')
+  const feed = posts.filter((p) => p.owner === 'other')
+  const list = feed.filter((p) => (filter === 'all' ? true : filter === 'near' ? p.distM <= 1000 : p.cat === filter))
+  const focused = feed.find((p) => p.id === focus)
+  return (
+    <Screen
+      wide
+      title={
+        <span className="area-title">Hải Châu <ChevronDown size={18} /></span>
+      }
+      right={
+        <>
+          <LangSwitch compact />
+          <button type="button" className="icon-btn" onClick={() => nav('/guide')} aria-label={t('home.search')}><Search size={20} /></button>
+          <button type="button" className="icon-btn" aria-label="Notifications"><Bell size={20} /></button>
+        </>
+      }
+      className="home"
+    >
+      <div className="home-grid">
+        <section className="home-list">
+          <div className="banner-mint"><Recycle size={16} /> <span>{t('home.banner')}</span></div>
+          <div className="chips">
+            <Chip active={filter === 'all'} onClick={() => setFilter('all')}>{t('home.all')}</Chip>
+            <Chip active={filter === 'recyclable'} onClick={() => setFilter('recyclable')}>{t('cat.recyclable')}</Chip>
+            <Chip active={filter === 'food'} onClick={() => setFilter('food')}>{t('cat.food')}</Chip>
+            <Chip active={filter === 'other'} onClick={() => setFilter('other')}>{t('cat.other')}</Chip>
+            <Chip active={filter === 'near'} onClick={() => setFilter('near')}>{t('home.within1km')}</Chip>
+          </div>
+          <p className="count">{t('home.count', { n: list.length })}</p>
+          <div className="list">
+            {list.map((p) => (
+              <PostRow key={p.id} post={p} active={focus === p.id} onClick={() => nav(`/post/${p.id}`)} />
+            ))}
+          </div>
+        </section>
+        <section className="home-map" aria-hidden={false}>
+          <MapCanvas>
+            {feed.map((p) => (
+              <Pin key={p.id} post={p} active={focus === p.id} onClick={() => setFocus(p.id)} />
+            ))}
+            {focused && (
+              <button type="button" className="map-card" onClick={() => nav(`/post/${focused.id}`)}>
+                <span className="thumb sm"><MaterialIcon material={focused.material} size={20} /></span>
+                <span><b>{postTitle(focused, t)}</b><small className="muted">≈ {focused.kg} kg · {focused.distM} m</small></span>
+              </button>
+            )}
+          </MapCanvas>
+        </section>
+      </div>
+    </Screen>
+  )
+}
+
+/* 03 Snap a photo */
+export function Snap() {
+  const { t } = useI18n()
+  const nav = useNavigate()
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '1') nav('/result')
+      if (e.key === '2') nav('/unsure')
+      if (e.key === '3') nav('/not-for-pickup')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [nav])
+  return (
+    <Screen
+      dark
+      tabs={false}
+      topnav={false}
+      className="snap"
+      close="/home"
+      title={t('snap.title')}
+      right={<button type="button" className="icon-btn" aria-label="Flash"><Zap size={20} /></button>}
+    >
+      <div className="viewfinder">
+        <span className="vf-pill"><ScanIcon size={14} /> {t('snap.hint')}</span>
+        <span className="corner tl" /><span className="corner tr" /><span className="corner bl" /><span className="corner br" />
+        <CupSoda size={120} strokeWidth={1.2} className="vf-ic" />
+      </div>
+      <p className="snap-tip">{t('snap.tip')}</p>
+      <div className="shutter-row">
+        <button type="button" className="sq-btn" onClick={() => nav('/unsure')} aria-label="Gallery"><ImageIcon size={22} /></button>
+        <button type="button" className="shutter" onClick={() => nav('/result')} aria-label="Shutter" />
+        <button type="button" className="sq-btn" onClick={() => nav('/guide')} aria-label="Sorting guide"><Recycle size={22} /></button>
+      </div>
+      <p className="snap-demo">{t('snap.demo')}</p>
+    </Screen>
+  )
+}
+
+/* 04 AI result · editable */
+export function AIResult({ dim = false }: { dim?: boolean }) {
+  const { t } = useI18n()
+  const nav = useNavigate()
+  const { draft, setDraft } = useStore()
+  const cats: Cat[] = ['recyclable', 'food', 'other']
+  const label = (c: Cat) => (c === 'recyclable' ? t('cat.recyclable') : c === 'food' ? t('cat.food') : t('cat.other'))
+  const co2 = round1(co2Of('pet', 0.4))
+  return (
+    <Screen
+      tabs={false}
+      back={!dim}
+      close={!dim ? '/home' : false}
+      title={t('result.title')}
+      className={dim ? 'dimmed' : ''}
+      footer={!dim ? <Btn onClick={() => nav('/post/new')}>{t('result.next')}</Btn> : undefined}
+    >
+      <div className="photo">
+        <span className="ai-tag"><ScanIcon size={12} /> {t('result.byAi')}</span>
+        <CupSoda size={64} strokeWidth={1.4} />
+      </div>
+      <small className="muted">{t('result.weThink')}</small>
+      <h2 className="res-title">{t('result.item')}</h2>
+      <div className="row gap"><CatBadge cat={draft.cat} /><small className="muted">{t('result.material')}</small></div>
+      <div className="conf">
+        <div className="row between"><small>{t('result.confidence')}</small><b className="green">94%</b></div>
+        <div className="bar"><i style={{ width: '94%' }} /></div>
+      </div>
+      <p className="label">{t('result.notRight')}</p>
+      <div className="seg">
+        {cats.map((c) => (
+          <button key={c} type="button" className={draft.cat === c ? 'on' : ''} onClick={() => setDraft({ cat: c })}>{label(c)}</button>
+        ))}
+      </div>
+      <div className="card tips">
+        <b>{t('result.before')}</b>
+        {(['result.tip1', 'result.tip2', 'result.tip3'] as const).map((k) => (
+          <p key={k}><Check size={14} className="green" /> {t(k)}</p>
+        ))}
+      </div>
+      <div className="grid2">
+        <div className="stat"><small className="muted">{t('result.estWeight')}</small><b>≈ 0.4 kg</b></div>
+        <div className="stat"><small className="muted">{t('result.co2')}</small><b>≈ {co2} kg</b></div>
+      </div>
+    </Screen>
+  )
+}
+
+/* 05 AI unsure · follow-up */
+export function AIUnsure() {
+  const { t } = useI18n()
+  const nav = useNavigate()
+  const { setDraft } = useStore()
+  const [pick, setPick] = useState(0)
+  const { text, show } = useToast()
+  const opts: { t: 'unsure.o1' | 'unsure.o2' | 'unsure.o3'; s: 'unsure.o1s' | 'unsure.o2s' | 'unsure.o3s'; cat: Cat }[] = [
+    { t: 'unsure.o1', s: 'unsure.o1s', cat: 'recyclable' },
+    { t: 'unsure.o2', s: 'unsure.o2s', cat: 'other' },
+    { t: 'unsure.o3', s: 'unsure.o3s', cat: 'food' },
+  ]
+  return (
+    <>
+      <AIResult dim />
+      <div className="sheet-wrap" role="dialog" aria-modal="true" aria-label={t('unsure.title')}>
+        <div className="sheet">
+          <span className="grab" />
+          <span className="pill-warn">{t('unsure.pill', { n: 52 })}</span>
+          <h2>{t('unsure.title')}</h2>
+          <p className="muted">{t('unsure.sub')}</p>
+          <div className="stack">
+            {opts.map((o, i) => (
+              <button key={o.t} type="button" className={`opt${pick === i ? ' on' : ''}`} onClick={() => setPick(i)} aria-pressed={pick === i}>
+                <span className="radio" />
+                <span className="opt-tx"><b>{t(o.t)}</b><small className="muted">{t(o.s)}</small></span>
+                <CatBadge cat={o.cat} />
+              </button>
+            ))}
+          </div>
+          <Btn
+            onClick={() => {
+              setDraft({ cat: opts[pick].cat })
+              nav('/result')
+            }}
+          >
+            {t('common.confirm')}
+          </Btn>
+          <Btn
+            variant="text"
+            onClick={() => {
+              show(t('unsure.sent'))
+              window.setTimeout(() => nav('/home'), 1400)
+            }}
+          >
+            {t('unsure.reviewer')}
+          </Btn>
+        </div>
+      </div>
+      <Toast text={text} />
+    </>
+  )
+}
+
+/* 18 AI result · Not for pickup */
+export function NotForPickup() {
+  const { t } = useI18n()
+  const nav = useNavigate()
+  return (
+    <Screen
+      tabs={false}
+      back
+      close="/home"
+      title={t('result.title')}
+      footer={
+        <>
+          <Btn onClick={() => nav('/map?dropoff=1')}>{t('hazard.showMap')}</Btn>
+          <Btn variant="text" onClick={() => nav('/unsure')}>{t('hazard.wrong')}</Btn>
+        </>
+      }
+    >
+      <div className="photo"><Zap size={64} strokeWidth={1.4} /></div>
+      <small className="muted">{t('result.weThink')}</small>
+      <h2 className="res-title">{t('hazard.item')}</h2>
+      <div className="row gap"><CatBadge cat="other" /><CatBadge cat="hazard" /><small className="muted">91% </small></div>
+      <div className="alert">
+        <b>{t('hazard.title')}</b>
+        <p>{t('hazard.body')}</p>
+      </div>
+      <div className="card">
+        <b>{t('hazard.how')}</b>
+        {(['hazard.s1', 'hazard.s2', 'hazard.s3'] as const).map((k, i) => (
+          <p key={k} className="step"><span className="num">{i + 1}</span> {t(k)}</p>
+        ))}
+      </div>
+    </Screen>
+  )
+}
+
+/* 06 Write a post */
+export function WritePost() {
+  const { t } = useI18n()
+  const nav = useNavigate()
+  const { draft, setDraft, addPost, setRole } = useStore()
+  const cycle: Cat[] = ['recyclable', 'food', 'other']
+  const windows = ['write.window1', 'write.window2', 'write.window3'] as const
+  const [title, setTitle] = useState(draft.title || t('post.p1.title'))
+  const [door, setDoor] = useState(draft.door)
+  const [qty, setQty] = useState(String(draft.qty))
+  const [kg, setKg] = useState(String(draft.kg))
+  const [win, setWin] = useState(draft.windowIdx)
+  return (
+    <Screen
+      tabs={false}
+      back
+      title={t('write.title')}
+      footer={
+        <Btn
+          onClick={() => {
+            setDraft({ title, qty: Number(qty) || 1, kg: Number(kg) || 0.1, windowIdx: win, door })
+            addPost({ ...draft, title, qty: Number(qty) || 1, kg: Number(kg) || 0.1, windowIdx: win, door })
+            setRole('resident')
+            nav('/pickups')
+          }}
+        >
+          {t('write.submit')}
+        </Btn>
+      }
+    >
+      <div className="photos">
+        <span className="ph"><Camera size={18} /><small>1/5</small></span>
+        <span className="ph ai"><span className="ai-mini">AI</span><CupSoda size={22} /></span>
+      </div>
+      <label className="field">
+        <span>{t('write.fTitle')}</span>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} />
+      </label>
+      <div className="field">
+        <span>{t('write.fCategory')}</span>
+        <div className="cat-row">
+          <CatBadge cat={draft.cat} />
+          <small className="muted">{t('write.setByAi', { m: 'PET' })}</small>
+          <button type="button" className="link" onClick={() => setDraft({ cat: cycle[(cycle.indexOf(draft.cat) + 1) % cycle.length] })}>{t('common.change')}</button>
+        </div>
+      </div>
+      <div className="grid2">
+        <label className="field">
+          <span>{t('write.fQty')}</span>
+          <input inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, ''))} />
+        </label>
+        <label className="field">
+          <span>{t('write.fWeight')}</span>
+          <input inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value.replace(/[^\d.]/g, ''))} />
+        </label>
+      </div>
+      <label className="field">
+        <span>{t('write.fWindow')}</span>
+        <select value={win} onChange={(e) => setWin(Number(e.target.value))}>
+          {windows.map((k, i) => <option key={k} value={i}>{t(k)}</option>)}
+        </select>
+      </label>
+      <label className="field">
+        <span>{t('write.fSpot')}</span>
+        <select defaultValue="1">
+          <option value="1">Lê Duẩn St, Hải Châu</option>
+          <option value="2">Nguyễn Văn Linh St, Hải Châu</option>
+        </select>
+      </label>
+      <p className="note"><ShieldCheck size={14} /> {t('write.approx')}</p>
+      <div className="row between toggle-row">
+        <span><b>{t('write.door')}</b><small className="muted block">{t('write.doorSub')}</small></span>
+        <button type="button" role="switch" aria-checked={door} className={`switch${door ? ' on' : ''}`} onClick={() => setDoor(!door)} />
+      </div>
+    </Screen>
+  )
+}

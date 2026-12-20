@@ -1,0 +1,188 @@
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import {
+  BASE_IMPACT,
+  SEED_PICKUPS,
+  SEED_POSTS,
+  co2Of,
+  fmtTime,
+  round1,
+  timeParts,
+  type Cat,
+  type Pickup,
+  type Post,
+  type Status,
+} from './data'
+
+export type Role = 'resident' | 'collector'
+export type Sorted = 'yes' | 'partly' | 'no'
+export type Completed = { kg: number; sorted: Sorted }
+export type Dropoff = { confirmed: boolean; scaleKg: number }
+export type Draft = { cat: Cat; title: string; qty: number; kg: number; windowIdx: number; door: boolean }
+
+type Store = {
+  role: Role
+  setRole: (r: Role) => void
+  posts: Post[]
+  getPost: (id: string) => Post | undefined
+  addPost: (d: Draft) => string
+  setStatus: (id: string, s: Status) => void
+  draft: Draft
+  setDraft: (d: Partial<Draft>) => void
+  selected: string[]
+  toggleSelected: (id: string) => void
+  setSelected: (ids: string[]) => void
+  routeIds: string[]
+  setRouteIds: (ids: string[]) => void
+  pickups: Pickup[]
+  reserve: (postId: string, time: string) => void
+  completed: Record<string, Completed>
+  completePickup: (postId: string, c: Completed) => void
+  dropoff: Dropoff
+  setScaleKg: (kg: number) => void
+  confirmDropoff: () => void
+  // derived
+  routeStops: { post: Post; time: string; kg: number }[]
+  routeKm: number
+  routeMin: number
+  impact: { co2: number; items: number; kg: number; points: number; confirmed: boolean }
+  defaultScale: number
+}
+
+const Ctx = createContext<Store | null>(null)
+
+const DEFAULT_DRAFT: Draft = { cat: 'recyclable', title: '', qty: 12, kg: 0.4, windowIdx: 0, door: true }
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [role, setRole] = useState<Role>('resident')
+  const [posts, setPosts] = useState<Post[]>(SEED_POSTS)
+  const [draft, setDraftState] = useState<Draft>(DEFAULT_DRAFT)
+  const [selected, setSelected] = useState<string[]>([])
+  const [routeIds, setRouteIds] = useState<string[]>([])
+  const [pickups, setPickups] = useState<Pickup[]>(SEED_PICKUPS)
+  const [completed, setCompleted] = useState<Record<string, Completed>>({})
+  const [dropoffState, setDropoffState] = useState<{ confirmed: boolean; scaleKg: number | null }>({ confirmed: false, scaleKg: null })
+
+  const getPost = useCallback((id: string) => posts.find((p) => p.id === id), [posts])
+
+  const addPost = useCallback((d: Draft) => {
+    const id = `n${Date.now()}`
+    const mat = d.cat === 'food' ? 'food' : 'pet'
+    const post: Post = {
+      id,
+      title: d.title || 'PET bottles',
+      area: 'Hải Châu',
+      ago: 'new',
+      cat: d.cat,
+      material: mat,
+      kg: d.kg,
+      qty: d.qty,
+      saves: 0,
+      giver: 'Me',
+      giverShares: 3,
+      distM: 0,
+      pos: { x: 25, y: 45 },
+      owner: 'me',
+      status: 'posted',
+    }
+    setPosts((ps) => [post, ...ps])
+    return id
+  }, [])
+
+  const setStatus = useCallback((id: string, s: Status) => {
+    setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, status: s } : p)))
+  }, [])
+
+  const setDraft = useCallback((d: Partial<Draft>) => setDraftState((x) => ({ ...x, ...d })), [])
+
+  const toggleSelected = useCallback((id: string) => {
+    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
+  }, [])
+
+  const reserve = useCallback((postId: string, time: string) => {
+    setPickups((list) => {
+      const rest = list.filter((p) => p.postId !== postId)
+      return [...rest, { postId, time, status: 'confirmed' as const, hand: false }].sort((a, b) => timeParts(a.time) - timeParts(b.time))
+    })
+  }, [])
+
+  const completePickup = useCallback((postId: string, c: Completed) => {
+    setCompleted((m) => ({ ...m, [postId]: c }))
+  }, [])
+
+  const routeStops = useMemo(() => {
+    const ids = routeIds.length ? routeIds : pickups.map((p) => p.postId)
+    const base = 17 * 60 + 30
+    return ids
+      .map((id, i) => {
+        const post = posts.find((p) => p.id === id)
+        if (!post) return null
+        const pk = pickups.find((p) => p.postId === id)
+        const time = pk ? pk.time : fmtTime(base + i * 15)
+        const kg = completed[id]?.kg ?? post.kg
+        return { post, time, kg }
+      })
+      .filter((x): x is { post: Post; time: string; kg: number } => x !== null)
+      .sort((a, b) => timeParts(a.time) - timeParts(b.time))
+  }, [routeIds, pickups, posts, completed])
+
+  const routeKm = round1(routeStops.length * 1.35)
+  const routeMin = Math.max(0, routeStops.length * 9 - 1)
+
+  const estSum = routeStops.reduce((s, r) => s + r.post.kg, 0)
+  const defaultScale = round1(estSum * 1.07)
+  const dropoff: Dropoff = { confirmed: dropoffState.confirmed, scaleKg: dropoffState.scaleKg ?? defaultScale }
+
+  const impact = useMemo(() => {
+    let co2 = BASE_IMPACT.co2
+    let kg = BASE_IMPACT.kg
+    let items = BASE_IMPACT.items
+    let points = BASE_IMPACT.points
+    if (dropoffState.confirmed && routeStops.length) {
+      const scale = dropoffState.scaleKg ?? defaultScale
+      const est = routeStops.reduce((s, r) => s + r.kg, 0) || 1
+      routeStops.forEach((r) => {
+        const final = (scale * r.kg) / est
+        co2 += co2Of(r.post.material, final)
+      })
+      kg += scale
+      items += routeStops.length
+      points += routeStops.length * 12
+    }
+    return { co2: round1(co2), items, kg: round1(kg), points, confirmed: dropoffState.confirmed }
+  }, [dropoffState, routeStops, defaultScale])
+
+  const value: Store = {
+    role,
+    setRole,
+    posts,
+    getPost,
+    addPost,
+    setStatus,
+    draft,
+    setDraft,
+    selected,
+    toggleSelected,
+    setSelected,
+    routeIds,
+    setRouteIds,
+    pickups,
+    reserve,
+    completed,
+    completePickup,
+    dropoff,
+    setScaleKg: (kg) => setDropoffState((s) => ({ ...s, scaleKg: kg })),
+    confirmDropoff: () => setDropoffState((s) => ({ ...s, confirmed: true })),
+    routeStops,
+    routeKm,
+    routeMin,
+    impact,
+    defaultScale,
+  }
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+export function useStore() {
+  const v = useContext(Ctx)
+  if (!v) throw new Error('useStore must be used inside StoreProvider')
+  return v
+}
