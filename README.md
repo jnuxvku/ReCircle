@@ -1,104 +1,104 @@
 # ReCircle
 
-AI 기반 재활용품 매칭 플랫폼. 베트남 다낭을 대상으로, 사진 한 장으로 재활용품을 분류하고 근처 수거자와 연결한다.
-JNU-VKU CoLab Net-Zero 해커톤 Team 2 (VOLT) 프로젝트.
+AI-based recycling matching platform for Da Nang, Vietnam. Take one photo, get the item classified by AI, and get connected with a nearby collector.
+Team 2 (VOLT) project for the JNU-VKU CoLab Net-Zero hackathon.
 
-## 프로젝트 소개
+## About
 
-- 문제: 다낭에서는 재활용품이 비공식 수거자와 고물상을 통해 모이는데, 시민과 수거자를 이어주는 도구가 없고 분리배출 기준도 헷갈림
-- 해결: 사진을 찍으면 AI가 품목을 분류하고 무게를 추정, 근처 수거자가 예약해서 수거, 고물상 저울로 무게를 확정해 탄소 감축량(CO₂e)을 계산
-- 비교 사례: 제주 클린하우스 (참고용)
+- Problem: In Da Nang, recyclables move through informal collectors and scrap dealers, but there is no tool linking residents and collectors, and sorting rules are confusing
+- Solution: AI classifies the item and estimates its weight from a photo, a nearby collector reserves and picks it up, and the scrap dealer's scale confirms the weight to calculate carbon savings (CO₂e)
+- Comparison case: Jeju "Clean House" (reference only)
 
-## 서비스 흐름
+## Service flow
 
-1. 주민이 재활용품 사진을 찍음
-2. AI가 품목과 무게를 추정 (불확실하면 추가 질문, 수거 불가 품목은 안내)
-3. 나눔 게시글 등록
-4. 수거자가 지도에서 여러 건을 골라 예약하고 최적 경로 확인
-5. 수거 완료 후 고물상에 반입, 저울 무게로 건별 무게 확정
-6. CO₂e = 확정 무게 × EPA WARM v16 계수, 확정 전에는 "추정"으로 표시
+1. A resident takes a photo of the recyclable
+2. AI estimates the item and weight (asks a follow-up if unsure, warns for items that cannot be picked up)
+3. The resident posts the item for pickup
+4. A collector selects several posts on the map, reserves them, and checks the optimized route
+5. After pickup, the collector drops off at the scrap dealer, and the scale reading confirms the weight per item
+6. CO₂e = confirmed weight × EPA WARM v16 factor, shown as "estimate" until confirmed
 
-## 팀
+## Team
 
-| 역할 | 담당 |
+| Role | Member |
 |---|---|
-| Backend, UI/UX(Figma) | 김이슬 |
+| Backend, UI/UX (Figma) | Easeul Kim |
 | AI Modeling | Khoa |
-| Frontend | 김예진 |
+| Frontend | Yejin Kim |
 | Data | Nhan |
 
-## 구성
+## Structure
 
-| 영역 | 상태 | 위치 |
+| Area | Status | Location |
 |---|---|---|
-| Frontend (웹앱) | 구현됨 (샘플 데이터) | 이 리포 루트 |
-| Backend | 예정 | |
-| AI 분류 모델 | 예정 | |
-| 데이터 (품목별 규칙표, 계수) | 예정 | |
+| Frontend (web app) | Implemented (sample data) | Repository root |
+| Backend | Planned | |
+| AI classification model | Planned | |
+| Data (item rule table, factors) | Planned | |
 
-디자인은 이슬의 Figma(ReCircle — Mobile UI) 기준이다. 진행 현황과 남은 작업은 이슈에서 관리한다.
+The design follows Easeul's Figma (ReCircle — Mobile UI). Progress and remaining work are tracked in Issues.
 
 ## Frontend
 
-Vite, React, TypeScript, react-router-dom (HashRouter) 기반. 모바일 폭(390px)이 기본이고 1024px 이상에서는 상단 내비와 2단 레이아웃으로 바뀐다. 백엔드와 AI 연동 전이라 데이터는 모두 샘플이다.
+Built with Vite, React, TypeScript, and react-router-dom (HashRouter). Mobile width (390px) is the baseline; at 1024px and up the layout switches to a top nav and two-column views. All data is sample data until the backend and AI are connected.
 
-### 실행
+### Run
 
 ```bash
 npm install
-npm run dev      # 개발 서버
-npm run build    # 타입 체크 + 빌드 (dist/)
-npm run preview  # 빌드 결과 확인
+npm run dev      # dev server
+npm run build    # type check + build (dist/)
+npm run preview  # preview the build
 ```
 
-### 화면 (Figma 번호 기준)
+### Screens (numbered as in Figma)
 
-| 번호 | 화면 | 경로 |
+| No. | Screen | Route |
 |---|---|---|
-| 01 | 역할 선택 | `/` |
-| 02, 13 | 홈 피드 (PC는 지도 병행) | `/home` |
-| 03 | 사진 찍기 | `/snap` |
-| 04 | AI 결과 (수정 가능) | `/result` |
-| 05 | AI 불확실, 추가 질문 | `/unsure` |
-| 06 | 게시글 작성 | `/post/new` |
-| 07 | 지도, 수거 찾기 (복수 선택) | `/map` |
-| 08 | 게시글 상세 | `/post/:id` |
-| 09 | 수거 예약 | `/reserve/:id` |
-| 10 | 최적 경로 | `/route` |
-| 11 | 내 임팩트 | `/impact` |
-| 12 | 관리자 AI 검수 | `/admin` |
-| 14 | 수거 탭 (수거자) | `/pickups` |
-| 15 | 수거 완료 | `/pickup/:id/complete` |
-| 16 | 수거됨 (주민 화면) | `/picked-up/:id` |
-| 17 | 내 나눔 (주민) | `/pickups` |
-| 18 | 수거 불가 품목 | `/not-for-pickup` |
-| 19 | 분리배출 가이드 | `/guide` |
-| 20 | 고물상 반입 | `/dropoff` |
+| 01 | Role select | `/` |
+| 02, 13 | Home feed (desktop adds map) | `/home` |
+| 03 | Snap a photo | `/snap` |
+| 04 | AI result (editable) | `/result` |
+| 05 | AI unsure, follow-up question | `/unsure` |
+| 06 | Write post | `/post/new` |
+| 07 | Map, find pickups (multi-select) | `/map` |
+| 08 | Post detail | `/post/:id` |
+| 09 | Reserve pickup | `/reserve/:id` |
+| 10 | Optimized route | `/route` |
+| 11 | My impact | `/impact` |
+| 12 | Admin AI review | `/admin` |
+| 14 | Pickups tab (collector) | `/pickups` |
+| 15 | Complete pickup | `/pickup/:id/complete` |
+| 16 | Picked up (resident view) | `/picked-up/:id` |
+| 17 | My shares (resident) | `/pickups` |
+| 18 | Not for pickup | `/not-for-pickup` |
+| 19 | Sorting guide | `/guide` |
+| 20 | Scrap dealer drop-off | `/dropoff` |
 
-`/pickups`는 역할에 따라 14(수거자) 또는 17(주민)이 나온다. 역할은 첫 화면에서 고르고, 임팩트 화면 아래에서 바꿀 수 있다.
-사진 찍기 화면 데모 단축키: `1` 정상 결과, `2` AI 불확실, `3` 수거 불가 품목.
+`/pickups` shows 14 (collector) or 17 (resident) depending on the role. The role is chosen on the first screen and can be switched at the bottom of the Impact screen.
+Demo shortcuts on the snap screen: `1` normal result, `2` AI unsure, `3` not for pickup.
 
-### 다국어 (EN / VI / KO)
+### i18n (EN / VI / KO)
 
-- `src/i18n/en.ts`가 기준이고, `vi.ts`와 `ko.ts`는 같은 키를 모두 가져야 함 (타입으로 검사)
-- 언어는 `localStorage`에 저장되고, 문구가 없으면 영어로 대체
-- 문구 추가: `en.ts`에 키 추가 → `vi.ts`, `ko.ts`에 같은 키 추가 → 화면에서 `t('키')` 사용
-- 베트남어는 초안이라 원어민 검수 필요
+- `src/i18n/en.ts` is the source of truth; `vi.ts` and `ko.ts` must define the same keys (checked by types)
+- The language is stored in `localStorage`; English is the fallback
+- To add a string: add the key to `en.ts` → add the same key to `vi.ts` and `ko.ts` → use `t('key')` in the screen
+- Vietnamese strings are a draft and need native review
 
-### 구조
+### Source layout
 
 ```
 src/
-  App.tsx            라우팅
-  components.tsx     공통 UI (헤더, 하단바, 언어 전환, 지도 등)
-  store.tsx          앱 상태 (역할, 게시글, 예약, 수거, 반입, 임팩트 계산)
-  data.ts            샘플 데이터, CO2e 계수
-  i18n/              다국어
-  screens/           화면
+  App.tsx            routing
+  components.tsx     shared UI (headers, tab bar, language switcher, map)
+  store.tsx          app state (role, posts, reservations, pickups, drop-off, impact)
+  data.ts            sample data, CO2e factors
+  i18n/              translations
+  screens/           screens
 ```
 
-### 샘플 값 (확정 필요)
+### Sample values (to be finalized)
 
-- 게시글, 지도 좌표, 반입처, 분리배출 규칙은 모두 샘플
-- CO₂e 계수는 임시값 (`src/data.ts`의 `FACTOR`), 최종 값은 EPA WARM v16 기준 규칙표 반영 예정
-- 앱 이름, 로그인 방식, 수거자 보상은 미정
+- Posts, map coordinates, drop-off points, and sorting rules are all sample data
+- CO₂e factors are placeholders (`FACTOR` in `src/data.ts`); final values will follow the EPA WARM v16 rule table
+- App name, login method, and collector rewards are undecided
