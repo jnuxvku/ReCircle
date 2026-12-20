@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   BASE_IMPACT,
   SEED_PICKUPS,
@@ -46,21 +46,71 @@ type Store = {
   routeMin: number
   impact: { co2: number; items: number; kg: number; points: number; confirmed: boolean }
   defaultScale: number
+  favs: string[]
+  toggleFav: (id: string) => void
+  photo: string | null
+  setPhoto: (src: string | null) => void
+  resetDemo: () => void
 }
 
 const Ctx = createContext<Store | null>(null)
 
+const STORE_KEY = 'recircle.state.v1'
+type Saved = {
+  role: Role
+  posts: Post[]
+  pickups: Pickup[]
+  completed: Record<string, Completed>
+  routeIds: string[]
+  dropoff: { confirmed: boolean; scaleKg: number | null }
+  favs: string[]
+}
+function loadSaved(): Partial<Saved> {
+  try {
+    const raw = localStorage.getItem(STORE_KEY)
+    return raw ? (JSON.parse(raw) as Partial<Saved>) : {}
+  } catch {
+    return {}
+  }
+}
+
 const DEFAULT_DRAFT: Draft = { cat: 'recyclable', title: '', qty: 12, kg: 0.4, windowIdx: 0, door: true }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [role, setRole] = useState<Role>('resident')
-  const [posts, setPosts] = useState<Post[]>(SEED_POSTS)
+  const [saved] = useState(loadSaved)
+  const [role, setRole] = useState<Role>(saved.role ?? 'resident')
+  const [posts, setPosts] = useState<Post[]>(saved.posts ?? SEED_POSTS)
   const [draft, setDraftState] = useState<Draft>(DEFAULT_DRAFT)
   const [selected, setSelected] = useState<string[]>([])
-  const [routeIds, setRouteIds] = useState<string[]>([])
-  const [pickups, setPickups] = useState<Pickup[]>(SEED_PICKUPS)
-  const [completed, setCompleted] = useState<Record<string, Completed>>({})
-  const [dropoffState, setDropoffState] = useState<{ confirmed: boolean; scaleKg: number | null }>({ confirmed: false, scaleKg: null })
+  const [routeIds, setRouteIds] = useState<string[]>(saved.routeIds ?? [])
+  const [pickups, setPickups] = useState<Pickup[]>(saved.pickups ?? SEED_PICKUPS)
+  const [completed, setCompleted] = useState<Record<string, Completed>>(saved.completed ?? {})
+  const [dropoffState, setDropoffState] = useState<{ confirmed: boolean; scaleKg: number | null }>(saved.dropoff ?? { confirmed: false, scaleKg: null })
+  const [favs, setFavs] = useState<string[]>(saved.favs ?? [])
+  const [photo, setPhoto] = useState<string | null>(null)
+
+  useEffect(() => {
+    try {
+      const data: Saved = { role, posts, pickups, completed, routeIds, dropoff: dropoffState, favs }
+      localStorage.setItem(STORE_KEY, JSON.stringify(data))
+    } catch {
+      /* storage can be unavailable (private mode, quota); the app still works without it */
+    }
+  }, [role, posts, pickups, completed, routeIds, dropoffState, favs])
+
+  const toggleFav = useCallback((id: string) => {
+    setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))
+  }, [])
+
+  const resetDemo = useCallback(() => {
+    try {
+      localStorage.removeItem(STORE_KEY)
+    } catch {
+      /* ignore */
+    }
+    window.location.hash = '#/'
+    window.location.reload()
+  }, [])
 
   const getPost = useCallback((id: string) => posts.find((p) => p.id === id), [posts])
 
@@ -177,6 +227,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     routeMin,
     impact,
     defaultScale,
+    favs,
+    toggleFav,
+    photo,
+    setPhoto,
+    resetDemo,
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

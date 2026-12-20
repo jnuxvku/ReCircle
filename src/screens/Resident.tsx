@@ -5,8 +5,35 @@ import { Btn, CatBadge, Chip, MaterialIcon, Screen, Toast, useToast } from '../c
 import { useI18n } from '../i18n'
 import { useStore } from '../store'
 import { agoText, postTitle } from '../helpers'
-import { BY_MATERIAL, WEEKLY, co2Of, fmtTime, round1, timeParts, type Status } from '../data'
+import { BASE_IMPACT, BY_MATERIAL, WEEKLY, co2Of, fmtTime, round1, timeParts, type Status } from '../data'
 import type { Key } from '../i18n/en'
+
+/* Notifications (built from the current demo state) */
+export function Notifications() {
+  const { t } = useI18n()
+  const { posts, pickups, completed, impact } = useStore()
+  const list: { id: string; icon: 'bell' | 'truck' | 'leaf'; text: string }[] = []
+  if (impact.confirmed) list.push({ id: 'confirmed', icon: 'leaf', text: t('notif.confirmed', { co2: round1(impact.co2 - BASE_IMPACT.co2) }) })
+  if (posts.some((p) => p.owner === 'me' && p.status === 'reserved')) list.push({ id: 'reserved', icon: 'bell', text: t('notif.reserved', { name: 'Minh Khoa', t: '18:00' }) })
+  pickups
+    .filter((p) => !completed[p.postId])
+    .forEach((p) => list.push({ id: `pk${p.postId}`, icon: 'truck', text: t('notif.pickup', { t: p.time }) }))
+  list.push({ id: 'tip', icon: 'bell', text: t('notif.tip') })
+  list.push({ id: 'welcome', icon: 'leaf', text: t('notif.welcome') })
+  return (
+    <Screen back title={t('notif.title')}>
+      <ul className="notif-list">
+        {list.length === 0 && <li className="muted">{t('notif.empty')}</li>}
+        {list.map((n) => (
+          <li key={n.id}>
+            <span className="thumb xs">{n.icon === 'truck' ? <Truck size={16} /> : n.icon === 'leaf' ? <Leaf size={16} /> : <Bell size={16} />}</span>
+            <span className="grow">{n.text}</span>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  )
+}
 
 /* 17 My shares · Status (resident) */
 const STEPS: { key: Key; at: Status[] }[] = [
@@ -31,7 +58,7 @@ export function MyShares() {
   return (
     <Screen
       title={t('shares.title')}
-      right={<button type="button" className="icon-btn" aria-label="Notifications"><Bell size={20} /></button>}
+      right={<button type="button" className="icon-btn" aria-label="Notifications" onClick={() => nav('/notifications')}><Bell size={20} /></button>}
     >
       {reservedOne && (
         <div className="banner-mint big">
@@ -153,7 +180,7 @@ export function PickedUp() {
 export function Impact() {
   const { t } = useI18n()
   const nav = useNavigate()
-  const { impact, role, setRole, routeStops, dropoff } = useStore()
+  const { impact, role, setRole, routeStops, dropoff, resetDemo } = useStore()
   const weekly = [...WEEKLY]
   if (impact.confirmed) weekly[weekly.length - 1] = round1(weekly[weekly.length - 1] + dropoff.scaleKg)
   const maxW = Math.max(...weekly)
@@ -215,6 +242,7 @@ export function Impact() {
           </div>
         </div>
         <button type="button" className="link" onClick={() => nav('/admin')}>{t('impact.admin')}</button>
+        <button type="button" className="link" onClick={resetDemo}>{t('common.resetDemo')}</button>
       </div>
     </Screen>
   )
@@ -300,7 +328,7 @@ export function Guide() {
   )
   return (
     <Screen back title={t('guide.title')} tabs={false} footer={<Btn onClick={() => nav('/map?dropoff=1')}>{t('guide.showMap')}</Btn>}>
-      <div className="searchbar light"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('guide.search')} aria-label={t('guide.search')} /><Camera size={18} /></div>
+      <div className="searchbar light"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('guide.search')} aria-label={t('guide.search')} /><button type="button" className="icon-btn bare" onClick={() => nav('/snap')} aria-label="Camera"><Camera size={18} /></button></div>
       <div className="grid3">
         {tile('rec', 'cat.recyclable', 'guide.recSub')}
         {tile('food', 'cat.food', 'guide.foodSub')}
@@ -309,7 +337,7 @@ export function Guide() {
       <p className="label">{t('guide.confusing')}</p>
       <div className="chips wrap">
         {(['guide.c1', 'guide.c2', 'guide.c3', 'guide.c4', 'guide.c5', 'guide.c6', 'guide.c7', 'guide.c8'] as const).map((k) => (
-          <span key={k} className="chip static">{t(k)}</span>
+          <button key={k} type="button" className={`chip${q === t(k) ? ' active' : ''}`} onClick={() => setQ(q === t(k) ? '' : t(k))}>{t(k)}</button>
         ))}
       </div>
       <div className="row between"><p className="label">{t('guide.common')}</p><small className="muted">{t('guide.commonNote')}</small></div>

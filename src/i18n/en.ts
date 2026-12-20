@@ -350,6 +350,16 @@ const en = {
   'role.resident': 'Resident',
   'role.collector': 'Collector',
   'role.switch': 'Switch role',
+
+  // notifications and demo tools
+  'notif.title': 'Notifications',
+  'notif.empty': 'No notifications yet',
+  'notif.reserved': '{name} reserved your post. Pickup at {t}.',
+  'notif.pickup': 'Pickup at {t} is confirmed.',
+  'notif.confirmed': 'Scale reading confirmed. {co2} kg CO₂e added to your impact.',
+  'notif.tip': 'Tip: rinse bottles and flatten boxes before posting.',
+  'notif.welcome': 'Welcome to ReCircle. Take a photo to share your first item.',
+  'common.resetDemo': 'Reset demo data',
 } as const
 
 export type Key = keyof typeof en

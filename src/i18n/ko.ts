@@ -327,6 +327,16 @@ const ko: Dict = {
   'role.resident': '주민',
   'role.collector': '수거자',
   'role.switch': '역할 전환',
+
+  // notifications and demo tools
+  'notif.title': '알림',
+  'notif.empty': '아직 알림이 없어요',
+  'notif.reserved': '{name}님이 내 나눔을 예약했어요. 수거 시간은 {t}예요.',
+  'notif.pickup': '{t} 수거가 확정됐어요.',
+  'notif.confirmed': '저울 무게가 확정됐어요. {co2} kg CO₂e가 임팩트에 더해졌어요.',
+  'notif.tip': '팁: 게시하기 전에 병은 헹구고 상자는 납작하게 접어 주세요.',
+  'notif.welcome': 'ReCircle에 오신 걸 환영해요. 사진을 찍어서 첫 나눔을 올려 보세요.',
+  'common.resetDemo': '데모 데이터 초기화',
 }
 
 export default ko

@@ -222,7 +222,7 @@ export function TopNav() {
         <span>{t('home.search')}</span>
       </button>
       <LangSwitch compact />
-      <button type="button" className="icon-btn" aria-label="Notifications"><Bell size={20} /></button>
+      <button type="button" className="icon-btn" aria-label="Notifications" onClick={() => nav('/notifications')}><Bell size={20} /></button>
       <button type="button" className="btn btn-primary tn-share" onClick={() => nav('/snap')}>{t('nav.share')}</button>
       <span className="avatar">IS</span>
     </header>

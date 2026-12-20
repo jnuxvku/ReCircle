@@ -77,6 +77,8 @@ npm run preview  # preview the build
 
 `/pickups` shows 14 (collector) or 17 (resident) depending on the role. The role is chosen on the first screen and can be switched at the bottom of the Impact screen.
 Demo shortcuts on the snap screen: `1` normal result, `2` AI unsure, `3` not for pickup.
+Demo state (posts, reservations, favorites, drop-off) is saved in the browser, and can be cleared with "Reset demo data" at the bottom of the Impact screen.
+On the snap screen, the gallery button lets you pick a real photo to preview on the result screen (the AI result is still a sample).
 
 ### i18n (EN / VI / KO)
 

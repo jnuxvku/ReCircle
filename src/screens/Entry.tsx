@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bell, Camera, Check, ChevronDown, CupSoda, Heart, Image as ImageIcon, Recycle, Search, Truck, Zap, Package, ShieldCheck } from 'lucide-react'
 import { Btn, CatBadge, Chip, LangSwitch, MapCanvas, MaterialIcon, Pin, Screen, ScanIcon, Toast, useToast } from '../components'
@@ -62,6 +62,8 @@ export function Onboarding() {
 /* post list row, shared by home and desktop */
 export function PostRow({ post, onClick, active }: { post: Post; onClick: () => void; active?: boolean }) {
   const { t } = useI18n()
+  const { favs, toggleFav } = useStore()
+  const fav = favs.includes(post.id)
   return (
     <button type="button" className={`post-row${active ? ' active' : ''}`} onClick={onClick}>
       <span className="thumb"><MaterialIcon material={post.material} size={30} /></span>
@@ -74,7 +76,26 @@ export function PostRow({ post, onClick, active }: { post: Post; onClick: () => 
         </span>
         <span className="pr-foot">
           {post.status === 'reserved' ? <span className="muted strong">{t('home.reserved')}</span> : <b className="green">{t('common.free')}</b>}
-          <span className="muted heart"><Heart size={14} /> {post.saves}</span>
+          <span
+            className={`muted heart${fav ? ' on' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-pressed={fav}
+            aria-label="Save"
+            onClick={(ev) => {
+              ev.stopPropagation()
+              toggleFav(post.id)
+            }}
+            onKeyDown={(ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault()
+                ev.stopPropagation()
+                toggleFav(post.id)
+              }
+            }}
+          >
+            <Heart size={14} fill={fav ? 'currentColor' : 'none'} /> {post.saves + (fav ? 1 : 0)}
+          </span>
         </span>
       </span>
     </button>
@@ -100,7 +121,7 @@ export function Home() {
       right={
         <>
           <button type="button" className="icon-btn" onClick={() => nav('/guide')} aria-label={t('home.search')}><Search size={20} /></button>
-          <button type="button" className="icon-btn" aria-label="Notifications"><Bell size={20} /></button>
+          <button type="button" className="icon-btn" aria-label="Notifications" onClick={() => nav('/notifications')}><Bell size={20} /></button>
         </>
       }
       className="home"
@@ -144,15 +165,20 @@ export function Home() {
 export function Snap() {
   const { t } = useI18n()
   const nav = useNavigate()
+  const { setPhoto } = useStore()
+  const fileRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === '1') nav('/result')
+      if (e.key === '1') {
+        setPhoto(null)
+        nav('/result')
+      }
       if (e.key === '2') nav('/unsure')
       if (e.key === '3') nav('/not-for-pickup')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [nav])
+  }, [nav, setPhoto])
   return (
     <Screen
       dark
@@ -170,8 +196,24 @@ export function Snap() {
       </div>
       <p className="snap-tip">{t('snap.tip')}</p>
       <div className="shutter-row">
-        <button type="button" className="sq-btn" onClick={() => nav('/unsure')} aria-label="Gallery"><ImageIcon size={22} /></button>
-        <button type="button" className="shutter" onClick={() => nav('/result')} aria-label="Shutter" />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(ev) => {
+            const f = ev.target.files?.[0]
+            if (!f) return
+            const rd = new FileReader()
+            rd.onload = () => {
+              setPhoto(typeof rd.result === 'string' ? rd.result : null)
+              nav('/result')
+            }
+            rd.readAsDataURL(f)
+          }}
+        />
+        <button type="button" className="sq-btn" onClick={() => fileRef.current?.click()} aria-label="Gallery"><ImageIcon size={22} /></button>
+        <button type="button" className="shutter" onClick={() => { setPhoto(null); nav('/result') }} aria-label="Shutter" />
         <button type="button" className="sq-btn" onClick={() => nav('/guide')} aria-label="Sorting guide"><Recycle size={22} /></button>
       </div>
       <p className="snap-demo">{t('snap.demo')}</p>
@@ -183,7 +225,7 @@ export function Snap() {
 export function AIResult({ dim = false }: { dim?: boolean }) {
   const { t } = useI18n()
   const nav = useNavigate()
-  const { draft, setDraft } = useStore()
+  const { draft, setDraft, photo } = useStore()
   const cats: Cat[] = ['recyclable', 'food', 'other']
   const label = (c: Cat) => (c === 'recyclable' ? t('cat.recyclable') : c === 'food' ? t('cat.food') : t('cat.other'))
   const co2 = round1(co2Of('pet', 0.4))
@@ -198,7 +240,7 @@ export function AIResult({ dim = false }: { dim?: boolean }) {
     >
       <div className="photo">
         <span className="ai-tag"><ScanIcon size={12} /> {t('result.byAi')}</span>
-        <CupSoda size={64} strokeWidth={1.4} />
+        {photo ? <img className="photo-img" src={photo} alt="" /> : <CupSoda size={64} strokeWidth={1.4} />}
       </div>
       <small className="muted">{t('result.weThink')}</small>
       <h2 className="res-title">{t('result.item')}</h2>
