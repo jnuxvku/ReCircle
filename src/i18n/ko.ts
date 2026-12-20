@@ -36,8 +36,7 @@ const ko: Dict = {
   'onb.residentSub': '나눔할 재활용품이 있어요',
   'onb.collector': '수거자',
   'onb.collectorSub': '다낭 일대에서 재활용품을 수거해요',
-  'onb.continue': '전화번호로 계속하기',
-  'onb.login': '이미 계정이 있나요? 로그인',
+  'onb.continue': '시작하기',
 
   'home.banner': '이번 주 하이쩌우: 1,284kg 재활용 · CO₂e 2.1t 감축',
   'home.all': '전체',
@@ -337,6 +336,15 @@ const ko: Dict = {
   'notif.tip': '팁: 게시하기 전에 병은 헹구고 상자는 납작하게 접어 주세요.',
   'notif.welcome': 'ReCircle에 오신 걸 환영해요. 사진을 찍어서 첫 나눔을 올려 보세요.',
   'common.resetDemo': '데모 데이터 초기화',
+
+  // empty states, photos
+  'home.empty': '이 필터에 맞는 나눔이 없어요.',
+  'map.empty': '이 필터에 맞는 수거 건이 없어요.',
+  'shares.empty': '아직 아무것도 없어요.',
+  'write.addPhoto': '사진 추가',
+  'write.removePhoto': '사진 삭제',
+  'snap.analyzing': '사진을 분석하는 중…',
+  'snap.error': '사진을 분석하지 못했어요. 다시 시도해 주세요.',
 }
 
 export default ko

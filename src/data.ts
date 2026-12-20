@@ -23,13 +23,14 @@ export type Post = {
   owner: 'me' | 'other'
   status: Status
   reservedByOther?: boolean
+  photos?: string[]
 }
 
 // Sample CO2e factors (kg CO2e avoided per kg). Placeholder values; the final ones come from EPA WARM v16.
 export const FACTOR: Record<Material, number> = { pet: 1.5, cardboard: 1.3, paper: 1.28, alu: 9, food: 0.2 }
 
 export const co2Of = (material: Material, kg: number) => kg * FACTOR[material]
-export const round1 = (n: number) => Math.round(n * 10) / 10
+export { round1 } from './logic'
 
 export const SEED_POSTS: Post[] = [
   { id: 'p1', titleKey: 'post.p1.title', descKey: 'post.p1.desc', area: 'Hải Châu', ago: { unit: 'min', n: 12 }, cat: 'recyclable', material: 'pet', kg: 0.4, qty: 12, saves: 4, giver: 'Minh Anh', giverShares: 23, distM: 300, pos: { x: 17, y: 30 }, owner: 'other', status: 'posted' },

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Calendar, Check, ChevronRight, Gift, Heart, MapPin, Minus, Navigation, Plus, Receipt, Scale, Search, SlidersHorizontal, Truck, Camera } from 'lucide-react'
-import { Btn, CatBadge, Chip, MapCanvas, MaterialIcon, Pin, Screen, Toast, useToast } from '../components'
+import { Btn, CatBadge, Chip, MapCanvas, MaterialIcon, Screen, Toast, dotHtml, pinHtml, useToast } from '../components'
+import { LiveMap, toLatLng, type MapMarker } from '../LiveMap'
+import { splitByEstimate } from '../logic'
 import { useI18n } from '../i18n'
 import { useStore, type Sorted } from '../store'
 import { agoText, postDesc, postTitle } from '../helpers'
@@ -24,6 +26,24 @@ export function MapScreen() {
   const kg = round1(chosen.reduce((s, p) => s + p.kg, 0))
   const km = round1(chosen.length * 0.8)
   const focused = feed.find((p) => p.id === focus)
+  const markers: MapMarker[] = dropMode
+    ? [
+        ...DROPOFFS.map((d) => ({ id: d.id, at: toLatLng(d.pos), html: dotHtml('dropoff'), label: t(d.nameKey) })),
+        { id: 'me', at: toLatLng({ x: 50, y: 86 }), html: dotHtml('me') },
+      ]
+    : [
+        ...shown.map((p) => ({
+          id: p.id,
+          at: toLatLng(p.pos),
+          html: pinHtml(p, selected.includes(p.id)),
+          label: postTitle(p, t),
+          onClick: () => {
+            setFocus(p.id)
+            if (p.status === 'posted') toggleSelected(p.id)
+          },
+        })),
+        { id: 'me', at: toLatLng({ x: 50, y: 86 }), html: dotHtml('me') },
+      ]
   return (
     <Screen wide className="mapscreen" footer={undefined}>
       <div className="map-top">
@@ -47,23 +67,7 @@ export function MapScreen() {
         )}
       </div>
       <MapCanvas className="map-full">
-        {!dropMode &&
-          shown.map((p) => (
-            <Pin
-              key={p.id}
-              post={p}
-              active={selected.includes(p.id)}
-              onClick={() => {
-                setFocus(p.id)
-                if (p.status === 'posted') toggleSelected(p.id)
-              }}
-            />
-          ))}
-        {dropMode &&
-          DROPOFFS.map((d) => (
-            <span key={d.id} className="pin pin-dropoff static" style={{ left: `${d.pos.x}%`, top: `${d.pos.y}%` }}><MapPin size={18} /></span>
-          ))}
-        <span className="me-dot" style={{ left: '50%', top: '86%' }} />
+        <LiveMap markers={markers} />
         <div className="map-bottom">
           {dropMode ? (
             DROPOFFS.map((d) => (
@@ -101,7 +105,7 @@ export function MapScreen() {
                   </button>
                 </div>
               ) : (
-                <p className="map-hint light">{t('map.hint')}</p>
+                <p className="map-hint light">{shown.length === 0 ? t('map.empty') : t('map.hint')}</p>
               )}
             </>
           )}
@@ -119,6 +123,7 @@ export function PostDetail() {
   const { getPost, favs, toggleFav } = useStore()
   const p = getPost(id ?? '')
   const fav = p ? favs.includes(p.id) : false
+  const [shot, setShot] = useState(0)
   if (!p) return <Screen back title="">—</Screen>
   const co2 = round1(co2Of(p.material, p.kg))
   const reserved = p.status !== 'posted'
@@ -136,7 +141,18 @@ export function PostDetail() {
         </div>
       }
     >
-      <div className="hero-img"><MaterialIcon material={p.material} size={72} /></div>
+      <div className="hero-img">
+        {p.photos?.length ? <img src={p.photos[shot] ?? p.photos[0]} alt="" /> : <MaterialIcon material={p.material} size={72} />}
+      </div>
+      {p.photos && p.photos.length > 1 && (
+        <div className="thumbs">
+          {p.photos.map((src, i) => (
+            <button key={i} type="button" className={i === shot ? 'on' : ''} onClick={() => setShot(i)} aria-label={`Photo ${i + 1}`}>
+              <img src={src} alt="" />
+            </button>
+          ))}
+        </div>
+      )}
       <div className="giver">
         <span className="avatar">{p.giver.split(' ').map((w) => w[0]).join('')}</span>
         <span><b>{p.giver}</b><small className="muted block">{p.area}, Da Nang</small></span>
@@ -152,7 +168,9 @@ export function PostDetail() {
         <div><dt>{t('detail.distance')}</dt><dd>{t('detail.fromYou', { m: p.distM })}</dd></div>
       </dl>
       <p className="label">{t('detail.approx')}</p>
-      <MapCanvas className="mini-map"><span className="zone" /></MapCanvas>
+      <MapCanvas className="mini-map">
+        <LiveMap interactive={false} fit={[toLatLng(p.pos)]} zoom={15} circle={{ center: toLatLng(p.pos), radius: 150 }} />
+      </MapCanvas>
     </Screen>
   )
 }
@@ -231,19 +249,19 @@ export function RouteScreen() {
   const { routeStops, routeKm, routeMin } = useStore()
   const totalKg = round1(routeStops.reduce((s, r) => s + r.kg, 0))
   const totalCo2 = round1(routeStops.reduce((s, r) => s + co2Of(r.post.material, r.kg), 0))
-  const pts = [{ x: 9, y: 10 }, ...routeStops.map((r) => r.post.pos), { x: 82, y: 72 }]
+  const start = toLatLng({ x: 9, y: 10 })
+  const end = toLatLng({ x: 82, y: 72 })
+  const routeLine = [start, ...routeStops.map((r) => toLatLng(r.post.pos)), end]
+  const routeMarkers: MapMarker[] = [
+    { id: 'start', at: start, html: dotHtml('start') },
+    ...routeStops.map((r, i) => ({ id: r.post.id, at: toLatLng(r.post.pos), html: dotHtml('stop', i + 1) })),
+    { id: 'end', at: end, html: dotHtml('end') },
+  ]
   return (
     <Screen wide back title="" tabs={false} topnav className="routescreen" footer={undefined}>
       <div className="route-grid">
         <MapCanvas className="route-map">
-          <svg className="route-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-            <polyline points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#0A9A68" strokeWidth="2.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
-          </svg>
-          <span className="stop-pin start" style={{ left: '9%', top: '10%' }}><Truck size={14} /></span>
-          {routeStops.map((r, i) => (
-            <span key={r.post.id} className="stop-pin" style={{ left: `${r.post.pos.x}%`, top: `${r.post.pos.y}%` }}>{i + 1}</span>
-          ))}
-          <span className="stop-pin end" style={{ left: '82%', top: '72%' }}><MapPin size={14} /></span>
+          <LiveMap markers={routeMarkers} line={routeLine} fit={routeLine} />
         </MapCanvas>
         <section className="route-sheet">
           <span className="grab" />
@@ -406,8 +424,8 @@ export function DropOff() {
   const { routeStops, dropoff, setScaleKg, confirmDropoff } = useStore()
   const [receipt, setReceipt] = useState(false)
   const est = round1(routeStops.reduce((s, r) => s + r.kg, 0))
-  const estSum = routeStops.reduce((s, r) => s + r.kg, 0) || 1
-  const finals = routeStops.map((r) => ({ r, final: Math.round(((dropoff.scaleKg * r.kg) / estSum) * 100) / 100 }))
+  const split = splitByEstimate(dropoff.scaleKg, routeStops)
+  const finals = routeStops.map((r, i) => ({ r, final: split[i].finalKg }))
   const co2 = round1(finals.reduce((s, f) => s + co2Of(f.r.post.material, f.final), 0))
   return (
     <Screen

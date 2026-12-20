@@ -39,8 +39,7 @@ const en = {
   'onb.residentSub': 'I have recyclables to give away',
   'onb.collector': 'Collector',
   'onb.collectorSub': 'I collect recyclables around Da Nang',
-  'onb.continue': 'Continue with phone number',
-  'onb.login': 'Already have an account? Log in',
+  'onb.continue': 'Get started',
 
   // home
   'home.banner': 'This week in Hải Châu: 1,284 kg recycled · 2.1 t CO₂e avoided',
@@ -360,6 +359,15 @@ const en = {
   'notif.tip': 'Tip: rinse bottles and flatten boxes before posting.',
   'notif.welcome': 'Welcome to ReCircle. Take a photo to share your first item.',
   'common.resetDemo': 'Reset demo data',
+
+  // empty states, photos
+  'home.empty': 'No items match this filter.',
+  'map.empty': 'No pickups match this filter.',
+  'shares.empty': 'Nothing here yet.',
+  'write.addPhoto': 'Add photo',
+  'write.removePhoto': 'Remove photo',
+  'snap.analyzing': 'Analyzing photo…',
+  'snap.error': 'Could not analyze the photo. Please try again.',
 } as const
 
 export type Key = keyof typeof en

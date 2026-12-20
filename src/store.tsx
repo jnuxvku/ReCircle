@@ -12,12 +12,13 @@ import {
   type Post,
   type Status,
 } from './data'
+import { splitByEstimate } from './logic'
 
 export type Role = 'resident' | 'collector'
 export type Sorted = 'yes' | 'partly' | 'no'
 export type Completed = { kg: number; sorted: Sorted }
 export type Dropoff = { confirmed: boolean; scaleKg: number }
-export type Draft = { cat: Cat; title: string; qty: number; kg: number; windowIdx: number; door: boolean }
+export type Draft = { cat: Cat; title: string; qty: number; kg: number; windowIdx: number; door: boolean; photos: string[] }
 
 type Store = {
   role: Role
@@ -74,7 +75,7 @@ function loadSaved(): Partial<Saved> {
   }
 }
 
-const DEFAULT_DRAFT: Draft = { cat: 'recyclable', title: '', qty: 12, kg: 0.4, windowIdx: 0, door: true }
+const DEFAULT_DRAFT: Draft = { cat: 'recyclable', title: '', qty: 12, kg: 0.4, windowIdx: 0, door: true, photos: [] }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [saved] = useState(loadSaved)
@@ -92,7 +93,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const data: Saved = { role, posts, pickups, completed, routeIds, dropoff: dropoffState, favs }
-      localStorage.setItem(STORE_KEY, JSON.stringify(data))
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(data))
+      } catch {
+        // photos can exceed the storage quota; keep everything else
+        localStorage.setItem(STORE_KEY, JSON.stringify({ ...data, posts: posts.map((p) => ({ ...p, photos: undefined })) }))
+      }
     } catch {
       /* storage can be unavailable (private mode, quota); the app still works without it */
     }
@@ -133,6 +139,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       pos: { x: 25, y: 45 },
       owner: 'me',
       status: 'posted',
+      photos: d.photos.length ? d.photos : undefined,
     }
     setPosts((ps) => [post, ...ps])
     return id
@@ -189,10 +196,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let points = BASE_IMPACT.points
     if (dropoffState.confirmed && routeStops.length) {
       const scale = dropoffState.scaleKg ?? defaultScale
-      const est = routeStops.reduce((s, r) => s + r.kg, 0) || 1
-      routeStops.forEach((r) => {
-        const final = (scale * r.kg) / est
-        co2 += co2Of(r.post.material, final)
+      splitByEstimate(scale, routeStops).forEach((r) => {
+        co2 += co2Of(r.post.material, r.finalKg)
       })
       kg += scale
       items += routeStops.length

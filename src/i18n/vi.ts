@@ -37,8 +37,7 @@ const vi: Dict = {
   'onb.residentSub': 'Tôi có đồ tái chế muốn cho đi',
   'onb.collector': 'Người thu gom',
   'onb.collectorSub': 'Tôi thu gom đồ tái chế quanh Đà Nẵng',
-  'onb.continue': 'Tiếp tục với số điện thoại',
-  'onb.login': 'Đã có tài khoản? Đăng nhập',
+  'onb.continue': 'Bắt đầu',
 
   'home.banner': 'Tuần này ở Hải Châu: 1.284 kg đã tái chế · giảm 2,1 tấn CO₂e',
   'home.all': 'Tất cả',
@@ -338,6 +337,15 @@ const vi: Dict = {
   'notif.tip': 'Mẹo: rửa chai và dẹp hộp trước khi đăng.',
   'notif.welcome': 'Chào mừng đến với ReCircle. Hãy chụp ảnh để chia sẻ món đồ đầu tiên.',
   'common.resetDemo': 'Đặt lại dữ liệu demo',
+
+  // empty states, photos
+  'home.empty': 'Không có mục nào phù hợp với bộ lọc này.',
+  'map.empty': 'Không có lượt thu gom nào phù hợp với bộ lọc này.',
+  'shares.empty': 'Chưa có gì ở đây.',
+  'write.addPhoto': 'Thêm ảnh',
+  'write.removePhoto': 'Xóa ảnh',
+  'snap.analyzing': 'Đang phân tích ảnh…',
+  'snap.error': 'Không thể phân tích ảnh. Vui lòng thử lại.',
 }
 
 export default vi

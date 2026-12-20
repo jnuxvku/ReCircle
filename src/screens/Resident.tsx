@@ -71,6 +71,7 @@ export function MyShares() {
         <button type="button" className={tab === 'done' ? 'on' : ''} onClick={() => setTab('done')}>{t('shares.done', { n: done.length })}</button>
       </div>
       <div className="stack">
+        {list.length === 0 && <p className="muted center pad">{t('shares.empty')}</p>}
         {list.map((p) => (
           <article key={p.id} className="card share" onClick={() => (p.status === 'pickedUp' ? nav(`/picked-up/${p.id === 'm1' ? 'p1' : p.id}`) : undefined)}>
             <div className="row gap start">
