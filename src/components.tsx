@@ -125,7 +125,7 @@ export function Flag({ code }: { code: string }) {
   )
 }
 
-export function LangSwitch({ compact = false }: { compact?: boolean }) {
+export function LangSwitch({ compact = false, mini = false }: { compact?: boolean; mini?: boolean }) {
   const { lang, setLang, t } = useI18n()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -139,10 +139,10 @@ export function LangSwitch({ compact = false }: { compact?: boolean }) {
   }, [open])
   return (
     <div className="lang" ref={ref}>
-      <button type="button" className={`lang-btn${compact ? ' compact' : ''}`} aria-haspopup="listbox" aria-expanded={open} aria-label={t('lang.label')} onClick={() => setOpen((o) => !o)}>
-        <Globe size={16} />
+      <button type="button" className={`lang-btn${compact ? ' compact' : ''}${mini ? ' mini' : ''}`} aria-haspopup="listbox" aria-expanded={open} aria-label={t('lang.label')} onClick={() => setOpen((o) => !o)}>
+        {!mini && <Globe size={16} />}
         <Flag code={lang} />
-        <span>{lang.toUpperCase()}</span>
+        {!mini && <span>{lang.toUpperCase()}</span>}
         <ChevronDown size={14} />
       </button>
       {open && (
@@ -239,6 +239,7 @@ export function Screen({
   right,
   tabs = true,
   topnav = true,
+  noLang = false,
   wide = false,
   footer,
   dark = false,
@@ -252,6 +253,7 @@ export function Screen({
   right?: ReactNode
   tabs?: boolean
   topnav?: boolean
+  noLang?: boolean
   wide?: boolean
   footer?: ReactNode
   dark?: boolean
@@ -279,6 +281,11 @@ export function Screen({
             <h1 className="hdr-t">{title}</h1>
             <div className="hdr-r">
               {right}
+              {!noLang && (
+                <span className="hdr-lang">
+                  <LangSwitch compact mini />
+                </span>
+              )}
               {close && (
                 <button type="button" className="icon-btn" onClick={() => (typeof close === 'string' ? nav(close) : nav('/home'))} aria-label={t('common.close')}>
                   <X size={20} />
