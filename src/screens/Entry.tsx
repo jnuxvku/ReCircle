@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bell, Camera, Check, ChevronDown, CupSoda, Heart, Image as ImageIcon, Recycle, Search, Truck, Zap, Package, ShieldCheck } from 'lucide-react'
-import { Btn, CatBadge, Chip, LangSwitch, MapCanvas, MaterialIcon, Pin, Screen, ScanIcon, Toast, useToast } from '../components'
+import { Btn, CatBadge, Chip, LangSwitch, MapCanvas, MaterialIcon, Screen, ScanIcon, Toast, pinHtml, useToast } from '../components'
+import { LiveMap, toLatLng } from '../LiveMap'
 import { useI18n } from '../i18n'
 import { useStore, type Role } from '../store'
 import { agoText, postTitle } from '../helpers'
@@ -145,9 +146,9 @@ export function Home() {
         </section>
         <section className="home-map" aria-hidden={false}>
           <MapCanvas>
-            {feed.map((p) => (
-              <Pin key={p.id} post={p} active={focus === p.id} onClick={() => setFocus(p.id)} />
-            ))}
+            <LiveMap
+              markers={feed.map((p) => ({ id: p.id, at: toLatLng(p.pos), html: pinHtml(p, focus === p.id), label: postTitle(p, t), onClick: () => setFocus(p.id) }))}
+            />
             {focused && (
               <button type="button" className="map-card" onClick={() => nav(`/post/${focused.id}`)}>
                 <span className="thumb sm"><MaterialIcon material={focused.material} size={20} /></span>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell,
@@ -11,6 +12,7 @@ import {
   House,
   Leaf,
   Map as MapIcon,
+  MapPin as MapPinIcon,
   Package,
   Recycle,
   Search,
@@ -22,7 +24,6 @@ import { LANGS, useI18n } from './i18n'
 import { useStore } from './store'
 import type { Key } from './i18n/en'
 import type { Cat, Material, Post } from './data'
-import { postTitle } from './helpers'
 
 /* ---------- small pieces ---------- */
 
@@ -305,42 +306,20 @@ export function Screen({
 /* ---------- map ---------- */
 
 export function MapCanvas({ children, className = '' }: { children?: ReactNode; className?: string }) {
-  return (
-    <div className={`map ${className}`}>
-      <svg className="map-bg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" aria-hidden>
-        <rect width="400" height="560" fill="#EEF0EA" />
-        <rect x="26" y="300" width="120" height="110" rx="10" fill="#DDEBD3" />
-        <rect x="248" y="70" width="60" height="70" rx="10" fill="#DDEBD3" />
-        <path d="M330 0 C 300 120, 360 200, 322 300 C 296 380, 350 470, 330 560 L 400 560 L 400 0 Z" fill="#D2E4F5" />
-        <g stroke="#fff" strokeWidth="9" strokeLinecap="round">
-          <path d="M0 120 H400" />
-          <path d="M0 250 H330" />
-          <path d="M0 390 H330" />
-          <path d="M0 500 H330" />
-          <path d="M80 0 V560" />
-          <path d="M190 0 V560" />
-          <path d="M270 0 V560" />
-          <path d="M0 40 L220 250" strokeWidth="12" />
-        </g>
-      </svg>
-      {children}
-    </div>
-  )
+  return <div className={`map ${className}`}>{children}</div>
 }
 
-export function Pin({ post, active, onClick }: { post: Post; active?: boolean; onClick?: () => void }) {
-  const { t } = useI18n()
-  return (
-    <button
-      type="button"
-      className={`pin pin-${post.cat}${active ? ' active' : ''}`}
-      style={{ left: `${post.pos.x}%`, top: `${post.pos.y}%` }}
-      onClick={onClick}
-      aria-pressed={active}
-      aria-label={postTitle(post, t)}
-    >
-      <MaterialIcon material={post.material} size={active ? 22 : 18} />
-    </button>
-  )
+/* marker HTML for the live map (rendered once per marker, so no React inside Leaflet) */
+export function pinHtml(post: Post, active: boolean): string {
+  const icon = renderToStaticMarkup(<MaterialIcon material={post.material} size={active ? 22 : 18} />)
+  return `<span class="pin pin-${post.cat}${active ? ' active' : ''}">${icon}</span>`
+}
+
+export function dotHtml(kind: 'me' | 'dropoff' | 'start' | 'end' | 'stop', n?: number): string {
+  if (kind === 'me') return '<span class="me-dot"></span>'
+  if (kind === 'dropoff') return `<span class="pin pin-dropoff static">${renderToStaticMarkup(<MapPinIcon size={18} />)}</span>`
+  if (kind === 'start') return `<span class="stop-pin start">${renderToStaticMarkup(<Truck size={14} />)}</span>`
+  if (kind === 'end') return `<span class="stop-pin end">${renderToStaticMarkup(<MapPinIcon size={14} />)}</span>`
+  return `<span class="stop-pin">${n ?? ''}</span>`
 }
 
