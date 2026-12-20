@@ -41,9 +41,4 @@ The exact address is only shown to the collector after the pickup is confirmed.
 
 ## Auth
 
-The app has a phone-number login screen with a demo code. A real backend needs:
-
-- `POST /auth/send-code` with `{ phone }`
-- `POST /auth/verify` with `{ phone, code }`, which returns a session token
-
-The login method is still undecided (phone, Zalo, or something else).
+The demo has no login: the role picker goes straight to the home screen. If the service needs accounts later, the backend would need `POST /auth/send-code` and `POST /auth/verify` (or another method such as Zalo). The method is still undecided.

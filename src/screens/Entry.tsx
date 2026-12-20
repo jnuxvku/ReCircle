@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Bell, Camera, Check, ChevronDown, CupSoda, Heart, Image as ImageIcon, Recycle, Search, Truck, Zap, Package, ShieldCheck } from 'lucide-react'
 import { Btn, CatBadge, Chip, LangSwitch, MapCanvas, MaterialIcon, Screen, ScanIcon, Toast, pinHtml, useToast } from '../components'
 import { LiveMap, toLatLng } from '../LiveMap'
@@ -13,7 +13,7 @@ import { co2Of, round1, type Cat, type Post } from '../data'
 export function Onboarding() {
   const { t } = useI18n()
   const nav = useNavigate()
-  const { role, setRole, loggedIn } = useStore()
+  const { role, setRole } = useStore()
   const [pick, setPick] = useState<Role>(role)
   const card = (r: Role, icon: React.ReactNode, title: string, sub: string) => (
     <button type="button" className={`role-card${pick === r ? ' on' : ''}`} onClick={() => setPick(r)} aria-pressed={pick === r}>
@@ -38,19 +38,10 @@ export function Onboarding() {
           <Btn
             onClick={() => {
               setRole(pick)
-              nav(loggedIn ? (pick === 'resident' ? '/home' : '/map') : '/login')
+              nav(pick === 'resident' ? '/home' : '/map')
             }}
           >
             {t('onb.continue')}
-          </Btn>
-          <Btn
-            variant="text"
-            onClick={() => {
-              setRole(pick)
-              nav('/login')
-            }}
-          >
-            {t('onb.login')}
           </Btn>
         </>
       }
@@ -168,93 +159,6 @@ export function Home() {
           </MapCanvas>
         </section>
       </div>
-    </Screen>
-  )
-}
-
-/* Phone login (demo only: no real SMS is sent) */
-const PREFIXES = [
-  { code: '+84', label: 'VN +84' },
-  { code: '+82', label: 'KR +82' },
-]
-
-export function Login() {
-  const { t } = useI18n()
-  const nav = useNavigate()
-  const [prefix, setPrefix] = useState('+84')
-  const [num, setNum] = useState('')
-  const [touched, setTouched] = useState(false)
-  const digits = num.replace(/\D/g, '').replace(/^0/, '')
-  const valid = digits.length >= 9 && digits.length <= 10
-  const go = () => {
-    setTouched(true)
-    if (valid) nav('/verify', { state: { phone: `${prefix} ${digits}` } })
-  }
-  return (
-    <Screen tabs={false} topnav={false} back title="" className="login" footer={<Btn onClick={go}>{t('login.send')}</Btn>}>
-      <h2 className="res-title">{t('login.title')}</h2>
-      <p className="muted">{t('login.sub')}</p>
-      <div className="field">
-        <span>{t('login.phone')}</span>
-        <div className="phone-row">
-          <select value={prefix} onChange={(e) => setPrefix(e.target.value)} aria-label="Country code">
-            {PREFIXES.map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
-          </select>
-          <input
-            inputMode="tel"
-            autoComplete="tel-national"
-            value={num}
-            placeholder="905 123 456"
-            onChange={(e) => setNum(e.target.value.replace(/[^\d\s]/g, ''))}
-            onKeyDown={(e) => e.key === 'Enter' && go()}
-            aria-invalid={touched && !valid}
-          />
-        </div>
-        {touched && !valid && <small className="err" role="alert">{t('login.invalid')}</small>}
-      </div>
-    </Screen>
-  )
-}
-
-export function Verify() {
-  const { t } = useI18n()
-  const nav = useNavigate()
-  const loc = useLocation()
-  const { role, logIn } = useStore()
-  const { text, show } = useToast()
-  const phone = (loc.state as { phone?: string } | null)?.phone ?? ''
-  const [code, setCode] = useState('')
-  const [bad, setBad] = useState(false)
-  const submit = () => {
-    if (code === '123456') {
-      logIn(phone)
-      nav(role === 'resident' ? '/home' : '/map', { replace: true })
-    } else setBad(true)
-  }
-  return (
-    <Screen tabs={false} topnav={false} back title="" className="login" footer={<Btn onClick={submit} disabled={code.length < 6}>{t('verify.confirm')}</Btn>}>
-      <h2 className="res-title">{t('verify.title')}</h2>
-      <p className="muted">{t('verify.sub', { phone })}</p>
-      <label className="field">
-        <span>{t('verify.code')}</span>
-        <input
-          className="code-input"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          value={code}
-          onChange={(e) => {
-            setBad(false)
-            setCode(e.target.value.replace(/\D/g, ''))
-          }}
-          onKeyDown={(e) => e.key === 'Enter' && code.length === 6 && submit()}
-          aria-invalid={bad}
-        />
-        {bad && <small className="err" role="alert">{t('verify.invalid')}</small>}
-      </label>
-      <small className="muted">{t('verify.demo')}</small>
-      <button type="button" className="link" onClick={() => show(t('verify.sent'))}>{t('verify.resend')}</button>
-      <Toast text={text} />
     </Screen>
   )
 }

@@ -1,7 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { I18nProvider } from './i18n'
 import { StoreProvider, useStore } from './store'
-import { AIResult, AIUnsure, Home, Login, NotForPickup, Onboarding, Snap, Verify, WritePost } from './screens/Entry'
+import { AIResult, AIUnsure, Home, NotForPickup, Onboarding, Snap, WritePost } from './screens/Entry'
 import { CollectorPickups, CompletePickup, DropOff, MapScreen, PostDetail, Reserve, RouteScreen } from './screens/Collector'
 import { Admin, Guide, Impact, MyShares, Notifications, PickedUp } from './screens/Resident'
 
@@ -17,8 +17,6 @@ export default function App() {
         <HashRouter>
           <Routes>
             <Route path="/" element={<Onboarding />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/verify" element={<Verify />} />
             <Route path="/home" element={<Home />} />
             <Route path="/snap" element={<Snap />} />
             <Route path="/result" element={<AIResult />} />

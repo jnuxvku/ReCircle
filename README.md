@@ -78,7 +78,7 @@ npm test         # unit and flow tests (Vitest)
 
 `/pickups` shows 14 (collector) or 17 (resident) depending on the role. The role is chosen on the first screen and can be switched at the bottom of the Impact screen.
 Demo shortcuts on the snap screen: `1` normal result, `2` AI unsure, `3` not for pickup.
-Maps use OpenStreetMap tiles (Leaflet), so the map needs an internet connection. The demo login code is `123456`.
+Maps use OpenStreetMap tiles (Leaflet), so the map needs an internet connection.
 Set `VITE_API_URL` to send photo classification to a backend; see `docs/API.md`.
 Demo state (posts, reservations, favorites, drop-off) is saved in the browser, and can be cleared with "Reset demo data" at the bottom of the Impact screen.
 On the snap screen, the gallery button lets you pick a real photo to preview on the result screen (the AI result is still a sample).
@@ -106,4 +106,4 @@ src/
 
 - Posts, map coordinates, drop-off points, and sorting rules are all sample data
 - CO₂e factors are placeholders (`FACTOR` in `src/data.ts`); final values will follow the EPA WARM v16 rule table
-- App name, login method, and collector rewards are undecided
+- App name, login (none in the demo), and collector rewards are undecided

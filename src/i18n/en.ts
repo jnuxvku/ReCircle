@@ -39,8 +39,7 @@ const en = {
   'onb.residentSub': 'I have recyclables to give away',
   'onb.collector': 'Collector',
   'onb.collectorSub': 'I collect recyclables around Da Nang',
-  'onb.continue': 'Continue with phone number',
-  'onb.login': 'Already have an account? Log in',
+  'onb.continue': 'Get started',
 
   // home
   'home.banner': 'This week in Hải Châu: 1,284 kg recycled · 2.1 t CO₂e avoided',
@@ -361,20 +360,7 @@ const en = {
   'notif.welcome': 'Welcome to ReCircle. Take a photo to share your first item.',
   'common.resetDemo': 'Reset demo data',
 
-  // login, empty states, photos
-  'login.title': 'Enter your phone number',
-  'login.sub': 'We will send you a verification code.',
-  'login.phone': 'Phone number',
-  'login.invalid': 'Enter a valid phone number',
-  'login.send': 'Send code',
-  'verify.title': 'Enter the 6-digit code',
-  'verify.sub': 'Sent to {phone}',
-  'verify.code': 'Verification code',
-  'verify.invalid': 'That code is not right',
-  'verify.demo': 'Demo: use 123456',
-  'verify.confirm': 'Verify',
-  'verify.resend': 'Resend code',
-  'verify.sent': 'Code sent',
+  // empty states, photos
   'home.empty': 'No items match this filter.',
   'map.empty': 'No pickups match this filter.',
   'shares.empty': 'Nothing here yet.',
