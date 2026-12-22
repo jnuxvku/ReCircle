@@ -4,22 +4,13 @@ import 'leaflet/dist/leaflet.css'
 
 export type LatLng = [number, number]
 
-// The sample data stores positions as x/y percentages of a 400x560 canvas.
-// These bounds place that canvas over central Da Nang so the same data works on a real map.
-const LAT_TOP = 16.078
-const LAT_BOTTOM = 16.03
-const LNG_LEFT = 108.165
-const LNG_RIGHT = 108.235
-
-export const toLatLng = (pos: { x: number; y: number }): LatLng => [
-  LAT_TOP - (pos.y / 100) * (LAT_TOP - LAT_BOTTOM),
-  LNG_LEFT + (pos.x / 100) * (LNG_RIGHT - LNG_LEFT),
-]
-
+/** Hải Châu, Thanh Khê, Sơn Trà and Ngũ Hành Sơn: the area the sample posts are in. */
 const DEFAULT_BOUNDS: L.LatLngBoundsExpression = [
-  [LAT_BOTTOM, LNG_LEFT],
-  [LAT_TOP, LNG_RIGHT],
+  [16.035, 108.192],
+  [16.08, 108.242],
 ]
+
+export const toLatLng = (p: { lat: number; lng: number }): LatLng => [p.lat, p.lng]
 
 export type MapMarker = {
   id: string
@@ -62,7 +53,7 @@ export function LiveMap({ markers = [], line, circle, fit, interactive = true, z
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
     }).addTo(m)
-    if (interactive && window.matchMedia('(min-width: 1024px)').matches) L.control.zoom({ position: 'bottomright' }).addTo(m)
+    if (interactive && window.matchMedia('(min-width: 768px)').matches) L.control.zoom({ position: 'bottomright' }).addTo(m)
     m.fitBounds(DEFAULT_BOUNDS, { animate: false })
     layer.current = L.layerGroup().addTo(m)
     map.current = m

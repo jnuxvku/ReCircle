@@ -1,0 +1,14 @@
+[
+  {"id": "pet-bottle", "cat": "recyclable", "material": "pet", "common": true, "name": {"en": "PET bottle", "vi": "Chai PET", "ko": "PET병"}, "tip": {"en": "Rinse, remove cap", "vi": "Rửa sạch, tháo nắp", "ko": "헹구고 뚜껑 분리"}},
+  {"id": "cardboard", "cat": "recyclable", "material": "cardboard", "common": true, "name": {"en": "Cardboard box", "vi": "Thùng carton", "ko": "골판지 상자"}, "tip": {"en": "Flatten, keep dry", "vi": "Dẹp, giữ khô", "ko": "납작하게, 젖지 않게"}},
+  {"id": "peels", "cat": "food", "material": "food", "common": true, "name": {"en": "Fruit & vegetable peels", "vi": "Vỏ rau củ quả", "ko": "과일·채소 껍질"}, "tip": {"en": "Drain liquid first", "vi": "Để ráo nước trước", "ko": "물기 먼저 빼기"}},
+  {"id": "tissues", "cat": "other", "material": "paper", "common": true, "name": {"en": "Used tissues", "vi": "Khăn giấy đã dùng", "ko": "쓴 휴지"}, "tip": {"en": "Not recyclable", "vi": "Không tái chế được", "ko": "재활용 불가"}},
+  {"id": "batteries", "cat": "hazard", "material": "other", "common": true, "name": {"en": "Batteries", "vi": "Pin", "ko": "건전지"}, "tip": {"en": "Drop-off point only", "vi": "Chỉ nộp tại điểm thu gom", "ko": "수거함에만 배출"}},
+  {"id": "foam", "cat": "other", "material": "other", "common": false, "name": {"en": "Foam boxes", "vi": "Hộp xốp", "ko": "스티로폼 상자"}, "tip": {"en": "Empty it first", "vi": "Đổ hết đồ bên trong trước", "ko": "내용물을 먼저 비우기"}},
+  {"id": "plastic-bags", "cat": "recyclable", "material": "other", "common": false, "name": {"en": "Plastic bags", "vi": "Túi nilon", "ko": "비닐봉지"}, "tip": {"en": "Only if clean and dry", "vi": "Chỉ khi sạch và khô", "ko": "깨끗하고 마른 것만"}},
+  {"id": "cups-straws", "cat": "other", "material": "other", "common": false, "name": {"en": "Cups & straws", "vi": "Cốc & ống hút", "ko": "컵과 빨대"}, "tip": {"en": "Empty drinks first", "vi": "Đổ hết đồ uống trước", "ko": "음료를 먼저 비우기"}},
+  {"id": "crab-shells", "cat": "other", "material": "other", "common": false, "name": {"en": "Crab shells", "vi": "Vỏ cua", "ko": "게 껍데기"}, "tip": {"en": "Too hard to compost", "vi": "Quá cứng để ủ phân", "ko": "단단해서 퇴비로 못 써요"}},
+  {"id": "coconut-shells", "cat": "other", "material": "other", "common": false, "name": {"en": "Coconut shells", "vi": "Vỏ dừa", "ko": "코코넛 껍질"}, "tip": {"en": "Too hard to compost", "vi": "Quá cứng để ủ phân", "ko": "단단해서 퇴비로 못 써요"}},
+  {"id": "greasy-paper", "cat": "other", "material": "paper", "common": false, "name": {"en": "Greasy paper", "vi": "Giấy dính dầu mỡ", "ko": "기름 묻은 종이"}, "tip": {"en": "Not recyclable", "vi": "Không tái chế được", "ko": "재활용 불가"}},
+  {"id": "diapers-masks", "cat": "other", "material": "other", "common": false, "name": {"en": "Diapers & masks", "vi": "Tã & khẩu trang", "ko": "기저귀·마스크"}, "tip": {"en": "Wrap and seal", "vi": "Gói kín lại", "ko": "싸서 밀봉하기"}}
+]

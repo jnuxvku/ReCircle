@@ -17,6 +17,7 @@ import {
   Recycle,
   Search,
   Sprout,
+  Trash2,
   Truck,
   X,
 } from 'lucide-react'
@@ -45,6 +46,7 @@ export function MaterialIcon({ material, size = 26 }: { material: Material; size
   if (material === 'cardboard') return <Package {...p} />
   if (material === 'paper') return <FileText {...p} />
   if (material === 'food') return <Leaf {...p} />
+  if (material === 'other') return <Trash2 {...p} />
   return <Recycle {...p} />
 }
 
@@ -62,9 +64,9 @@ export function Btn({ children, variant = 'primary', onClick, disabled, classNam
   )
 }
 
-export function Chip({ active, onClick, children }: { active?: boolean; onClick?: () => void; children: ReactNode }) {
+export function Chip({ active, onClick, disabled, children }: { active?: boolean; onClick?: () => void; disabled?: boolean; children: ReactNode }) {
   return (
-    <button type="button" className={`chip${active ? ' active' : ''}`} onClick={onClick}>
+    <button type="button" disabled={disabled} className={`chip${active ? ' active' : ''}`} onClick={onClick}>
       {children}
     </button>
   )
@@ -241,7 +243,6 @@ export function Screen({
   tabs = true,
   topnav = true,
   noLang = false,
-  wide = false,
   footer,
   dark = false,
   children,
@@ -255,7 +256,6 @@ export function Screen({
   tabs?: boolean
   topnav?: boolean
   noLang?: boolean
-  wide?: boolean
   footer?: ReactNode
   dark?: boolean
   children: ReactNode
@@ -267,7 +267,7 @@ export function Screen({
   const goBack = () => (onBack ? onBack() : nav(-1))
   const hasHeader = title !== undefined || back || close || right
   return (
-    <div className={`shell${wide ? ' wide' : ''}`}>
+    <div className="shell">
       {topnav && <TopNav />}
       <main className={`screen${tabs ? ' with-tabs' : ''}${dark ? ' dark' : ''} ${className}`} key={loc.pathname}>
         {hasHeader && (

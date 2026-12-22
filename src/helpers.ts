@@ -1,16 +1,32 @@
 import type { Key } from './i18n/en'
-import type { Post } from './data'
+import type { Cat, Material, Post } from './data'
+import { today, weekday } from './logic'
 
 type T = (key: Key, vars?: Record<string, string | number>) => string
 
 export const postTitle = (p: Post, t: T) => (p.titleKey ? t(p.titleKey) : (p.title ?? ''))
-export const postDesc = (p: Post, t: T) => (p.descKey ? t(p.descKey) : '')
+export const postDesc = (p: Post, t: T) => (p.descKey ? t(p.descKey) : (p.desc ?? ''))
 export const agoText = (p: Post, t: T) => {
-  if (p.ago === 'new') return t('shares.new')
-  return p.ago.unit === 'min' ? t('ago.min', { n: p.ago.n }) : t('ago.hour', { n: p.ago.n })
+  const min = Math.floor((Date.now() - Date.parse(p.createdAt)) / 60_000)
+  if (min < 1) return t('shares.new')
+  if (min < 60) return t('ago.min', { n: min })
+  if (min < 24 * 60) return t('ago.hour', { n: Math.floor(min / 60) })
+  return t('ago.day', { n: Math.floor(min / (24 * 60)) })
 }
-export const catKey = (c: Post['cat']): Key =>
-  c === 'recyclable' ? 'cat.recyclable' : c === 'food' ? 'cat.food' : c === 'hazard' ? 'cat.hazard' : 'cat.other'
+export const distText = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`)
+
+const DAYS = ['day.sun', 'day.mon', 'day.tue', 'day.wed', 'day.thu', 'day.fri', 'day.sat'] as const
+/** "Today", or "Wed 23" */
+export const dayText = (day: string, t: T) => (day === today() ? t('reserve.today') : `${t(DAYS[weekday(day)])} ${Number(day.slice(8))}`)
+
+export const materialText = (m: Material, t: T) => t(`mat.${m}`)
+
+/** Material that fits a category the user picked by hand. */
+export const materialFor = (cat: Cat, aiMaterial: Material): Material => {
+  if (cat === 'food') return 'food'
+  if (cat === 'recyclable') return aiMaterial === 'food' ? 'other' : aiMaterial
+  return 'other'
+}
 
 /** Reads an image file and returns a downscaled JPEG data URL, so photos stay small enough to keep in the browser. */
 export function fileToDataUrl(file: File, maxSide = 640): Promise<string> {

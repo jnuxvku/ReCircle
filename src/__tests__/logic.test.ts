@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { co2Of, FACTOR } from '../data'
-import { round1, round2, splitByEstimate } from '../logic'
+import { addDays, cleanDecimal, fromMinutes, round1, round2, splitByEstimate, toMinutes, weekday } from '../logic'
 
 describe('splitByEstimate', () => {
   it('splits the scale weight in proportion to each estimate', () => {
@@ -39,5 +39,20 @@ describe('rounding and CO2e', () => {
   it('multiplies weight by the material factor', () => {
     expect(co2Of('pet', 2)).toBeCloseTo(2 * FACTOR.pet)
     expect(co2Of('alu', 0.5)).toBeCloseTo(0.5 * FACTOR.alu)
+  })
+})
+
+describe('typing and dates', () => {
+  it('keeps one decimal point and accepts a decimal comma', () => {
+    expect(['10.', '10.5', '10,5', '1.2.3', 'a1b', ''].map(cleanDecimal)).toEqual(['10.', '10.5', '10.5', '1.23', '1', ''])
+  })
+
+  it('adds days across months and knows the weekday', () => {
+    expect(addDays('2026-12-30', 3)).toBe('2027-01-02')
+    expect(weekday('2026-12-22')).toBe(2)
+  })
+
+  it('converts times', () => {
+    expect(fromMinutes(toMinutes('08:05') + 60)).toBe('09:05')
   })
 })
