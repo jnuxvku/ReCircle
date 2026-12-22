@@ -48,15 +48,21 @@ export function Onboarding() {
         </>
       }
     >
-      <div className="onb-hero">
-        <span className="logo-big"><Recycle size={44} /></span>
-        <h2>{t('onb.title')}</h2>
-        <p>{t('onb.sub')}</p>
-      </div>
-      <p className="label">{t('onb.how')}</p>
-      <div className="stack">
-        {card('resident', <Package size={22} />, t('onb.resident'), t('onb.residentSub'))}
-        {card('collector', <Truck size={22} />, t('onb.collector'), t('onb.collectorSub'))}
+      <div className="cols">
+        <div className="col">
+          <div className="onb-hero">
+            <span className="logo-big"><Recycle size={44} /></span>
+            <h2>{t('onb.title')}</h2>
+            <p>{t('onb.sub')}</p>
+          </div>
+        </div>
+        <div className="col">
+          <p className="label">{t('onb.how')}</p>
+          <div className="stack">
+            {card('resident', <Package size={22} />, t('onb.resident'), t('onb.residentSub'))}
+            {card('collector', <Truck size={22} />, t('onb.collector'), t('onb.collectorSub'))}
+          </div>
+        </div>
       </div>
     </Screen>
   )
@@ -116,7 +122,6 @@ export function Home() {
   const focused = feed.find((p) => p.id === focus)
   return (
     <Screen
-      wide
       title={
         <span className="area-title">Hải Châu <ChevronDown size={18} /></span>
       }
@@ -265,34 +270,40 @@ export function AIResult({ dim = false }: { dim?: boolean }) {
       className={dim ? 'dimmed' : ''}
       footer={!dim ? <Btn onClick={() => nav('/post/new')}>{t('result.next')}</Btn> : undefined}
     >
-      <div className="photo">
-        <span className="ai-tag"><ScanIcon size={12} /> {t(draft.confidence === null ? 'result.byYou' : 'result.byAi')}</span>
-        {photo ? <img className="photo-img" src={photo} alt="" /> : <MaterialIcon material={draft.material} size={64} />}
-      </div>
-      <small className="muted">{t('result.weThink')}</small>
-      <h2 className="res-title">{itemText(draft, t)}</h2>
-      <div className="row gap"><CatBadge cat={draft.cat} /><small className="muted">{t('result.material', { m: materialText(draft.material, t) })}</small></div>
-      {draft.confidence !== null && (
-        <div className="conf">
-          <div className="row between"><small>{t('result.confidence')}</small><b className="green">{draft.confidence}%</b></div>
-          <div className="bar"><i style={{ width: `${draft.confidence}%` }} /></div>
+      <div className="cols">
+        <div className="col">
+          <div className="photo">
+            <span className="ai-tag"><ScanIcon size={12} /> {t(draft.confidence === null ? 'result.byYou' : 'result.byAi')}</span>
+            {photo ? <img className="photo-img" src={photo} alt="" /> : <MaterialIcon material={draft.material} size={64} />}
+          </div>
         </div>
-      )}
-      <p className="label">{t('result.notRight')}</p>
-      <div className="seg">
-        {cats.map((c) => (
-          <button key={c} type="button" className={draft.cat === c ? 'on' : ''} onClick={() => setDraft(withCat(draft, c))}>{label(c)}</button>
-        ))}
-      </div>
-      <div className="card tips">
-        <b>{t('result.before')}</b>
-        {TIPS[draft.material].map((k) => (
-          <p key={k}><Check size={14} className="green" /> {t(k)}</p>
-        ))}
-      </div>
-      <div className="grid2">
-        <div className="stat"><small className="muted">{t('result.estWeight')}</small><b>≈ {draft.kg} kg</b></div>
-        <div className="stat"><small className="muted">{t('result.co2')}</small><b>{co2 ? `≈ ${co2} kg` : '—'}</b></div>
+        <div className="col">
+          <small className="muted">{t('result.weThink')}</small>
+          <h2 className="res-title">{itemText(draft, t)}</h2>
+          <div className="row gap"><CatBadge cat={draft.cat} /><small className="muted">{t('result.material', { m: materialText(draft.material, t) })}</small></div>
+          {draft.confidence !== null && (
+            <div className="conf">
+              <div className="row between"><small>{t('result.confidence')}</small><b className="green">{draft.confidence}%</b></div>
+              <div className="bar"><i style={{ width: `${draft.confidence}%` }} /></div>
+            </div>
+          )}
+          <p className="label">{t('result.notRight')}</p>
+          <div className="seg">
+            {cats.map((c) => (
+              <button key={c} type="button" className={draft.cat === c ? 'on' : ''} onClick={() => setDraft(withCat(draft, c))}>{label(c)}</button>
+            ))}
+          </div>
+          <div className="card tips">
+            <b>{t('result.before')}</b>
+            {TIPS[draft.material].map((k) => (
+              <p key={k}><Check size={14} className="green" /> {t(k)}</p>
+            ))}
+          </div>
+          <div className="grid2">
+            <div className="stat"><small className="muted">{t('result.estWeight')}</small><b>≈ {draft.kg} kg</b></div>
+            <div className="stat"><small className="muted">{t('result.co2')}</small><b>{co2 ? `≈ ${co2} kg` : '—'}</b></div>
+          </div>
+        </div>
       </div>
     </Screen>
   )
@@ -373,19 +384,25 @@ export function NotForPickup() {
         </>
       }
     >
-      <div className="photo"><Zap size={64} strokeWidth={1.4} /></div>
-      <small className="muted">{t('result.weThink')}</small>
-      <h2 className="res-title">{t('hazard.item')}</h2>
-      <div className="row gap"><CatBadge cat="other" /><CatBadge cat="hazard" /><small className="muted">91% </small></div>
-      <div className="alert">
-        <b>{t('hazard.title')}</b>
-        <p>{t('hazard.body')}</p>
-      </div>
-      <div className="card">
-        <b>{t('hazard.how')}</b>
-        {(['hazard.s1', 'hazard.s2', 'hazard.s3'] as const).map((k, i) => (
-          <p key={k} className="step"><span className="num">{i + 1}</span> {t(k)}</p>
-        ))}
+      <div className="cols">
+        <div className="col">
+          <div className="photo"><Zap size={64} strokeWidth={1.4} /></div>
+        </div>
+        <div className="col">
+          <small className="muted">{t('result.weThink')}</small>
+          <h2 className="res-title">{t('hazard.item')}</h2>
+          <div className="row gap"><CatBadge cat="other" /><CatBadge cat="hazard" /><small className="muted">91% </small></div>
+          <div className="alert">
+            <b>{t('hazard.title')}</b>
+            <p>{t('hazard.body')}</p>
+          </div>
+          <div className="card">
+            <b>{t('hazard.how')}</b>
+            {(['hazard.s1', 'hazard.s2', 'hazard.s3'] as const).map((k, i) => (
+              <p key={k} className="step"><span className="num">{i + 1}</span> {t(k)}</p>
+            ))}
+          </div>
+        </div>
       </div>
     </Screen>
   )
@@ -426,74 +443,80 @@ export function WritePost() {
         </Btn>
       }
     >
-      <div className="photos">
-        <input
-          ref={photoInput}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          onChange={async (ev) => {
-            const files = Array.from(ev.target.files ?? []).slice(0, 5 - photos.length)
-            ev.target.value = ''
-            try {
-              const next = await Promise.all(files.map((f) => fileToDataUrl(f)))
-              setPhotos((p) => [...p, ...next].slice(0, 5))
-            } catch (e) {
-              showError(e)
-            }
-          }}
-        />
-        <button type="button" className="ph" onClick={() => photoInput.current?.click()} disabled={photos.length >= 5} aria-label={t('write.addPhoto')}>
-          <Camera size={18} />
-          <small>{photos.length}/5</small>
-        </button>
-        {photos.length === 0 && <span className="ph ai"><span className="ai-mini">AI</span><MaterialIcon material={draft.material} size={22} /></span>}
-        {photos.map((src, i) => (
-          <span key={i} className="ph has-img">
-            <img src={src} alt="" />
-            <button type="button" className="ph-x" aria-label={t('write.removePhoto')} onClick={() => setPhotos((p) => p.filter((_, j) => j !== i))}>×</button>
-          </span>
-        ))}
-      </div>
-      <label className="field">
-        <span>{t('write.fTitle')}</span>
-        <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
-      </label>
-      <div className="field">
-        <span>{t('write.fCategory')}</span>
-        <div className="cat-row">
-          <CatBadge cat={draft.cat} />
-          <small className="muted">{draft.confidence !== null && draft.material === draft.aiMaterial ? t('write.setByAi', { m: materialText(draft.material, t) }) : materialText(draft.material, t)}</small>
-          <button type="button" className="link" onClick={() => setDraft(withCat(draft, cycle[(cycle.indexOf(draft.cat) + 1) % cycle.length]))}>{t('common.change')}</button>
+      <div className="cols">
+        <div className="col">
+          <div className="photos">
+            <input
+              ref={photoInput}
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={async (ev) => {
+                const files = Array.from(ev.target.files ?? []).slice(0, 5 - photos.length)
+                ev.target.value = ''
+                try {
+                  const next = await Promise.all(files.map((f) => fileToDataUrl(f)))
+                  setPhotos((p) => [...p, ...next].slice(0, 5))
+                } catch (e) {
+                  showError(e)
+                }
+              }}
+            />
+            <button type="button" className="ph" onClick={() => photoInput.current?.click()} disabled={photos.length >= 5} aria-label={t('write.addPhoto')}>
+              <Camera size={18} />
+              <small>{photos.length}/5</small>
+            </button>
+            {photos.length === 0 && <span className="ph ai"><span className="ai-mini">AI</span><MaterialIcon material={draft.material} size={22} /></span>}
+            {photos.map((src, i) => (
+              <span key={i} className="ph has-img">
+                <img src={src} alt="" />
+                <button type="button" className="ph-x" aria-label={t('write.removePhoto')} onClick={() => setPhotos((p) => p.filter((_, j) => j !== i))}>×</button>
+              </span>
+            ))}
+          </div>
+          <label className="field">
+            <span>{t('write.fTitle')}</span>
+            <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <div className="field">
+            <span>{t('write.fCategory')}</span>
+            <div className="cat-row">
+              <CatBadge cat={draft.cat} />
+              <small className="muted">{draft.confidence !== null && draft.material === draft.aiMaterial ? t('write.setByAi', { m: materialText(draft.material, t) }) : materialText(draft.material, t)}</small>
+              <button type="button" className="link" onClick={() => setDraft(withCat(draft, cycle[(cycle.indexOf(draft.cat) + 1) % cycle.length]))}>{t('common.change')}</button>
+            </div>
+          </div>
+          <div className="grid2">
+            <label className="field">
+              <span>{t('write.fQty')}</span>
+              <input inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, '').slice(0, 4))} />
+            </label>
+            <label className="field">
+              <span>{t('write.fWeight')}</span>
+              <input inputMode="decimal" value={kg} onChange={(e) => setKg(cleanDecimal(e.target.value))} />
+            </label>
+          </div>
         </div>
-      </div>
-      <div className="grid2">
-        <label className="field">
-          <span>{t('write.fQty')}</span>
-          <input inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, '').slice(0, 4))} />
-        </label>
-        <label className="field">
-          <span>{t('write.fWeight')}</span>
-          <input inputMode="decimal" value={kg} onChange={(e) => setKg(cleanDecimal(e.target.value))} />
-        </label>
-      </div>
-      <label className="field">
-        <span>{t('write.fWindow')}</span>
-        <select value={win} onChange={(e) => setWin(Number(e.target.value))}>
-          {WINDOWS.map((w, i) => <option key={w.key} value={i}>{t(w.key)}</option>)}
-        </select>
-      </label>
-      <label className="field">
-        <span>{t('write.fSpot')}</span>
-        <select value={spot} onChange={(e) => setSpot(Number(e.target.value))}>
-          {SPOTS.map((x, i) => <option key={x.address} value={i}>{x.address}</option>)}
-        </select>
-      </label>
-      <p className="note"><ShieldCheck size={14} /> {t('write.approx')}</p>
-      <div className="row between toggle-row">
-        <span><b>{t('write.door')}</b><small className="muted block">{t('write.doorSub')}</small></span>
-        <button type="button" role="switch" aria-checked={door} className={`switch${door ? ' on' : ''}`} onClick={() => setDoor(!door)} />
+        <div className="col">
+          <label className="field">
+            <span>{t('write.fWindow')}</span>
+            <select value={win} onChange={(e) => setWin(Number(e.target.value))}>
+              {WINDOWS.map((w, i) => <option key={w.key} value={i}>{t(w.key)}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t('write.fSpot')}</span>
+            <select value={spot} onChange={(e) => setSpot(Number(e.target.value))}>
+              {SPOTS.map((x, i) => <option key={x.address} value={i}>{x.address}</option>)}
+            </select>
+          </label>
+          <p className="note"><ShieldCheck size={14} /> {t('write.approx')}</p>
+          <div className="row between toggle-row">
+            <span><b>{t('write.door')}</b><small className="muted block">{t('write.doorSub')}</small></span>
+            <button type="button" role="switch" aria-checked={door} className={`switch${door ? ' on' : ''}`} onClick={() => setDoor(!door)} />
+          </div>
+        </div>
       </div>
     </Screen>
   )

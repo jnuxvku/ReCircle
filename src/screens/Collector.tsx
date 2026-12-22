@@ -58,7 +58,7 @@ export function MapScreen() {
         { id: 'me', at: toLatLng(ME), html: dotHtml('me') },
       ]
   return (
-    <Screen wide className="mapscreen" footer={undefined}>
+    <Screen className="mapscreen" footer={undefined}>
       <div className="map-top">
         <div className="searchbar"><Search size={18} /><span>{t('map.search')}</span><button type="button" className={`icon-btn bare${moreFilters ? ' on' : ''}`} aria-pressed={moreFilters} aria-label="Filters" onClick={() => setMoreFilters((v) => !v)}><SlidersHorizontal size={18} /></button></div>
         {dropMode ? (
@@ -155,36 +155,42 @@ export function PostDetail() {
         </div>
       }
     >
-      <div className="hero-img">
-        {p.photos?.length ? <img src={p.photos[shot] ?? p.photos[0]} alt="" /> : <MaterialIcon material={p.material} size={72} />}
-      </div>
-      {p.photos && p.photos.length > 1 && (
-        <div className="thumbs">
-          {p.photos.map((src, i) => (
-            <button key={i} type="button" className={i === shot ? 'on' : ''} onClick={() => setShot(i)} aria-label={`Photo ${i + 1}`}>
-              <img src={src} alt="" />
-            </button>
-          ))}
+      <div className="cols">
+        <div className="col">
+          <div className="hero-img">
+            {p.photos?.length ? <img src={p.photos[shot] ?? p.photos[0]} alt="" /> : <MaterialIcon material={p.material} size={72} />}
+          </div>
+          {p.photos && p.photos.length > 1 && (
+            <div className="thumbs">
+              {p.photos.map((src, i) => (
+                <button key={i} type="button" className={i === shot ? 'on' : ''} onClick={() => setShot(i)} aria-label={`Photo ${i + 1}`}>
+                  <img src={src} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      )}
-      <div className="giver">
-        <span className="avatar">{p.giver.split(' ').map((w) => w[0]).join('')}</span>
-        <span><b>{p.giver}</b><small className="muted block">{p.address ?? p.area}, Da Nang</small></span>
-        <span className="giver-r"><small className="green">{t('post.shares', { n: p.giverShares })}</small><small className="muted block">{t('post.trusted')}</small></span>
+        <div className="col">
+          <div className="giver">
+            <span className="avatar">{p.giver.split(' ').map((w) => w[0]).join('')}</span>
+            <span><b>{p.giver}</b><small className="muted block">{p.address ?? p.area}, Da Nang</small></span>
+            <span className="giver-r"><small className="green">{t('post.shares', { n: p.giverShares })}</small><small className="muted block">{t('post.trusted')}</small></span>
+          </div>
+          <h2 className="res-title">{postTitle(p, t)}</h2>
+          <div className="row gap"><CatBadge cat={p.cat} /><small className="muted">{agoText(p, t)} · {t('post.saved', { n: p.saves })}</small></div>
+          <p className="desc">{postDesc(p, t)}</p>
+          <dl className="facts">
+            <div><dt>{t('detail.qty')}</dt><dd>{p.qty} {t('write.pcs')} · ≈ {p.kg} kg</dd></div>
+            <div><dt>{t('detail.window')}</dt><dd>{t(WINDOWS[p.windowIdx].key)}</dd></div>
+            <div><dt>{t('detail.type')}</dt><dd>{t(p.door ? 'detail.leftDoor' : 'detail.hand')}</dd></div>
+            <div><dt>{t('detail.distance')}</dt><dd>{t('detail.fromYou', { d: distText(p.distM) })}</dd></div>
+          </dl>
+          <p className="label">{t('detail.approx')}</p>
+          <MapCanvas className="mini-map">
+            <LiveMap interactive={false} fit={[toLatLng(p)]} zoom={15} circle={{ center: toLatLng(p), radius: 150 }} />
+          </MapCanvas>
+        </div>
       </div>
-      <h2 className="res-title">{postTitle(p, t)}</h2>
-      <div className="row gap"><CatBadge cat={p.cat} /><small className="muted">{agoText(p, t)} · {t('post.saved', { n: p.saves })}</small></div>
-      <p className="desc">{postDesc(p, t)}</p>
-      <dl className="facts">
-        <div><dt>{t('detail.qty')}</dt><dd>{p.qty} {t('write.pcs')} · ≈ {p.kg} kg</dd></div>
-        <div><dt>{t('detail.window')}</dt><dd>{t(WINDOWS[p.windowIdx].key)}</dd></div>
-        <div><dt>{t('detail.type')}</dt><dd>{t(p.door ? 'detail.leftDoor' : 'detail.hand')}</dd></div>
-        <div><dt>{t('detail.distance')}</dt><dd>{t('detail.fromYou', { d: distText(p.distM) })}</dd></div>
-      </dl>
-      <p className="label">{t('detail.approx')}</p>
-      <MapCanvas className="mini-map">
-        <LiveMap interactive={false} fit={[toLatLng(p)]} zoom={15} circle={{ center: toLatLng(p), radius: 150 }} />
-      </MapCanvas>
     </Screen>
   )
 }
@@ -223,32 +229,38 @@ export function Reserve() {
         </Btn>
       }
     >
-      <div className="card mini">
-        <span className="thumb sm"><MaterialIcon material={p.material} size={22} /></span>
-        <span><b>{postTitle(p, t)}</b><span className="row gap"><CatBadge cat={p.cat} /><small className="muted">{p.area} · {distText(p.distM)}</small></span></span>
-      </div>
-      <p className="label">{t('reserve.day')}</p>
-      <div className="days">
-        {days.map((d) => (
-          <button key={d.i} type="button" className={`day${dayIdx === d.i ? ' on' : ''}`} onClick={() => setDayIdx(d.i)}>
-            <small>{d.i === 0 ? t('reserve.today') : t(d.key)}</small>
-            <b>{d.date}</b>
-          </button>
-        ))}
-      </div>
-      <div className="row between"><p className="label">{t('reserve.time')}</p><small className="muted">{t('reserve.window', { w: win.hours })}</small></div>
-      <div className="slots">
-        {win.slots.map((s, i) => (
-          <button key={s} type="button" disabled={i === 0 && dayIdx === 0 && p.windowIdx === 0} className={`slot${slot === s ? ' on' : ''}`} onClick={() => setSlot(s)}>{s}</button>
-        ))}
-      </div>
-      <label className="field">
-        <span>{t('reserve.msg')}</span>
-        <input value={msg} maxLength={500} placeholder={t('reserve.msgPh')} onChange={(e) => setMsg(e.target.value)} />
-      </label>
-      <div className="banner-mint big">
-        <Gift size={22} />
-        <span><b>{t('reserve.points')}</b><small className="block">{t('reserve.pointsSub')}</small></span>
+      <div className="cols">
+        <div className="col">
+          <div className="card mini">
+            <span className="thumb sm"><MaterialIcon material={p.material} size={22} /></span>
+            <span><b>{postTitle(p, t)}</b><span className="row gap"><CatBadge cat={p.cat} /><small className="muted">{p.area} · {distText(p.distM)}</small></span></span>
+          </div>
+          <p className="label">{t('reserve.day')}</p>
+          <div className="days">
+            {days.map((d) => (
+              <button key={d.i} type="button" className={`day${dayIdx === d.i ? ' on' : ''}`} onClick={() => setDayIdx(d.i)}>
+                <small>{d.i === 0 ? t('reserve.today') : t(d.key)}</small>
+                <b>{d.date}</b>
+              </button>
+            ))}
+          </div>
+          <div className="row between"><p className="label">{t('reserve.time')}</p><small className="muted">{t('reserve.window', { w: win.hours })}</small></div>
+          <div className="slots">
+            {win.slots.map((s, i) => (
+              <button key={s} type="button" disabled={i === 0 && dayIdx === 0 && p.windowIdx === 0} className={`slot${slot === s ? ' on' : ''}`} onClick={() => setSlot(s)}>{s}</button>
+            ))}
+          </div>
+        </div>
+        <div className="col">
+          <label className="field">
+            <span>{t('reserve.msg')}</span>
+            <input value={msg} maxLength={500} placeholder={t('reserve.msgPh')} onChange={(e) => setMsg(e.target.value)} />
+          </label>
+          <div className="banner-mint big">
+            <Gift size={22} />
+            <span><b>{t('reserve.points')}</b><small className="block">{t('reserve.pointsSub')}</small></span>
+          </div>
+        </div>
       </div>
     </Screen>
   )
@@ -271,7 +283,7 @@ export function RouteScreen() {
     { id: 'end', at: end, html: dotHtml('end') },
   ]
   return (
-    <Screen wide back title="" tabs={false} topnav className="routescreen" footer={undefined}>
+    <Screen back title="" tabs={false} topnav className="routescreen" footer={undefined}>
       <div className="route-grid">
         <MapCanvas className="route-map">
           <LiveMap markers={routeMarkers} line={routeLine} fit={routeLine} />
@@ -334,7 +346,7 @@ export function CollectorPickups() {
           <button type="button" className="btn btn-primary sm" onClick={() => nav('/route')}>{t('pickups.viewRoute')}</button>
         </div>
       )}
-      <div className="list">
+      <div className="list cards">
         {list.length === 0 && <p className="muted center pad">{t('pickups.empty')}</p>}
         {list.map((x) => (
           <button key={x.postId} type="button" className="pk-row" onClick={() => nav(x.status === 'completed' ? `/picked-up/${x.postId}` : tab === 'today' && x.status === 'confirmed' ? `/pickup/${x.postId}/complete` : `/post/${x.postId}`)}>
@@ -393,42 +405,48 @@ export function CompletePickup() {
         </>
       }
     >
-      <div className="card mini">
-        <span className="thumb sm"><MaterialIcon material={p.material} size={22} /></span>
-        <span><b>{postTitle(p, t)}</b><small className="muted block">{p.giver} · {p.address ?? p.area}</small></span>
+      <div className="cols">
+        <div className="col">
+          <div className="card mini">
+            <span className="thumb sm"><MaterialIcon material={p.material} size={22} /></span>
+            <span><b>{postTitle(p, t)}</b><small className="muted block">{p.giver} · {p.address ?? p.area}</small></span>
+          </div>
+          <p className="label">{t('complete.photo')}</p>
+          <div className="photos">
+            <button type="button" className={`ph${photo ? ' ai' : ''}`} onClick={() => setPhoto(!photo)} aria-pressed={photo}>
+              <MaterialIcon material={p.material} size={22} />
+              {photo && <span className="ph-ok"><Check size={10} /></span>}
+            </button>
+            <span className="ph"><Camera size={18} /><small>{t('complete.add')}</small></span>
+          </div>
+          <div className="row between"><p className="label">{t('complete.weight')}</p><span className="pill-ai">{t('complete.aiEst', { kg: p.kg })}</span></div>
+          <div className="presets">
+            {presets.map((x) => (
+              <button key={x.label} type="button" className={`preset${kg === x.kg ? ' on' : ''}`} onClick={() => setKg(x.kg)}>
+                <b>{x.label}</b><small>{t(x.sub!)}</small>
+              </button>
+            ))}
+          </div>
+          <div className="stepper">
+            <button type="button" onClick={() => step(-0.1)} aria-label="-"><Minus size={18} /></button>
+            <b>{kg.toFixed(1)} <small>kg</small></b>
+            <button type="button" onClick={() => step(0.1)} aria-label="+"><Plus size={18} /></button>
+          </div>
+          <div className="row between toggle-row">
+            <span className="row gap"><Scale size={18} /><span><b>{t('complete.scale')}</b><small className="muted block">{t('complete.scaleSub')}</small></span></span>
+            <button type="button" role="switch" aria-checked={scale} className={`switch${scale ? ' on' : ''}`} onClick={() => setScale(!scale)} />
+          </div>
+        </div>
+        <div className="col">
+          <p className="label">{t('complete.sorted')}</p>
+          <div className="seg">
+            {(['yes', 'partly', 'no'] as Sorted[]).map((s) => (
+              <button key={s} type="button" className={sorted === s ? 'on' : ''} onClick={() => setSorted(s)}>{t(`complete.${s}` as Key)}</button>
+            ))}
+          </div>
+          <p className="banner-mint"><Gift size={14} /> {t('complete.points', { co2: round1(co2Of(p.material, kg)) })}</p>
+        </div>
       </div>
-      <p className="label">{t('complete.photo')}</p>
-      <div className="photos">
-        <button type="button" className={`ph${photo ? ' ai' : ''}`} onClick={() => setPhoto(!photo)} aria-pressed={photo}>
-          <MaterialIcon material={p.material} size={22} />
-          {photo && <span className="ph-ok"><Check size={10} /></span>}
-        </button>
-        <span className="ph"><Camera size={18} /><small>{t('complete.add')}</small></span>
-      </div>
-      <div className="row between"><p className="label">{t('complete.weight')}</p><span className="pill-ai">{t('complete.aiEst', { kg: p.kg })}</span></div>
-      <div className="presets">
-        {presets.map((x) => (
-          <button key={x.label} type="button" className={`preset${kg === x.kg ? ' on' : ''}`} onClick={() => setKg(x.kg)}>
-            <b>{x.label}</b><small>{t(x.sub!)}</small>
-          </button>
-        ))}
-      </div>
-      <div className="stepper">
-        <button type="button" onClick={() => step(-0.1)} aria-label="-"><Minus size={18} /></button>
-        <b>{kg.toFixed(1)} <small>kg</small></b>
-        <button type="button" onClick={() => step(0.1)} aria-label="+"><Plus size={18} /></button>
-      </div>
-      <div className="row between toggle-row">
-        <span className="row gap"><Scale size={18} /><span><b>{t('complete.scale')}</b><small className="muted block">{t('complete.scaleSub')}</small></span></span>
-        <button type="button" role="switch" aria-checked={scale} className={`switch${scale ? ' on' : ''}`} onClick={() => setScale(!scale)} />
-      </div>
-      <p className="label">{t('complete.sorted')}</p>
-      <div className="seg">
-        {(['yes', 'partly', 'no'] as Sorted[]).map((s) => (
-          <button key={s} type="button" className={sorted === s ? 'on' : ''} onClick={() => setSorted(s)}>{t(`complete.${s}` as Key)}</button>
-        ))}
-      </div>
-      <p className="banner-mint"><Gift size={14} /> {t('complete.points', { co2: round1(co2Of(p.material, kg)) })}</p>
       <Toast text={text} />
     </Screen>
   )
@@ -465,43 +483,49 @@ export function DropOff() {
         </Btn>
       }
     >
-      <div className="card mini">
-        <span className="thumb sm"><Truck size={22} /></span>
-        <span className="grow"><b>{t('drop.dealer')}</b><small className="muted block">{t('drop.dealerSub')}</small></span>
-        <span className="badge badge-ok"><MapPin size={11} /> {t('drop.arrived')}</span>
-      </div>
-      <p className="label">{t('drop.scale')}</p>
-      <div className="scale-box">
-        <Scale size={22} className="green" />
-        <input
-          className="scale-in"
-          inputMode="decimal"
-          value={scaleText}
-          onChange={(e) => setScaleText(cleanDecimal(e.target.value))}
-          aria-label={t('drop.scale')}
-        />
-        <b>kg</b>
-        <small className="muted">{t('drop.est', { kg: est })}</small>
-      </div>
-      <div className="row between">
-        <button type="button" className={`chip${receipt ? ' active' : ''}`} onClick={() => setReceipt(!receipt)}><Receipt size={14} /> {t('drop.receipt')}</button>
-        <small className="muted">{t('common.optional')}</small>
-      </div>
-      <div className="row between"><p className="label">{t('drop.split', { n: loads.length })}</p><small className="muted">{t('drop.estFinal')}</small></div>
-      {loads.length === 0 && <p className="muted">{t('drop.noStops')}</p>}
-      <ul className="split">
-        {finals.map(({ r, final }) => (
-          <li key={r.post.id}>
-            <span className="thumb xs"><MaterialIcon material={r.post.material} size={14} /></span>
-            <span className="grow">{postTitle(r.post, t)}</span>
-            <small className="muted">{r.kg} →</small> <b className="green">{final.toFixed(2)} kg</b>
-          </li>
-        ))}
-      </ul>
-      <p className="muted small">{t('drop.splitNote')}</p>
-      <div className="banner-mint big">
-        <Check size={20} />
-        <span><b>{t('drop.banner', { co2 })}</b><small className="block">{t('drop.bannerSub')}</small></span>
+      <div className="cols">
+        <div className="col">
+          <div className="card mini">
+            <span className="thumb sm"><Truck size={22} /></span>
+            <span className="grow"><b>{t('drop.dealer')}</b><small className="muted block">{t('drop.dealerSub')}</small></span>
+            <span className="badge badge-ok"><MapPin size={11} /> {t('drop.arrived')}</span>
+          </div>
+          <p className="label">{t('drop.scale')}</p>
+          <div className="scale-box">
+            <Scale size={22} className="green" />
+            <input
+              className="scale-in"
+              inputMode="decimal"
+              value={scaleText}
+              onChange={(e) => setScaleText(cleanDecimal(e.target.value))}
+              aria-label={t('drop.scale')}
+            />
+            <b>kg</b>
+            <small className="muted">{t('drop.est', { kg: est })}</small>
+          </div>
+          <div className="row between">
+            <button type="button" className={`chip${receipt ? ' active' : ''}`} onClick={() => setReceipt(!receipt)}><Receipt size={14} /> {t('drop.receipt')}</button>
+            <small className="muted">{t('common.optional')}</small>
+          </div>
+        </div>
+        <div className="col">
+          <div className="row between"><p className="label">{t('drop.split', { n: loads.length })}</p><small className="muted">{t('drop.estFinal')}</small></div>
+          {loads.length === 0 && <p className="muted">{t('drop.noStops')}</p>}
+          <ul className="split">
+            {finals.map(({ r, final }) => (
+              <li key={r.post.id}>
+                <span className="thumb xs"><MaterialIcon material={r.post.material} size={14} /></span>
+                <span className="grow">{postTitle(r.post, t)}</span>
+                <small className="muted">{r.kg} →</small> <b className="green">{final.toFixed(2)} kg</b>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">{t('drop.splitNote')}</p>
+          <div className="banner-mint big">
+            <Check size={20} />
+            <span><b>{t('drop.banner', { co2 })}</b><small className="block">{t('drop.bannerSub')}</small></span>
+          </div>
+        </div>
       </div>
     </Screen>
   )

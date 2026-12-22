@@ -40,7 +40,7 @@ The design follows Easeul's Figma (ReCircle — Mobile UI). Progress and remaini
 
 ## Frontend
 
-Built with Vite, React, TypeScript, and react-router-dom (HashRouter). Mobile width (390px) is the baseline; at 1024px and up the layout switches to a top nav and two-column views. Without a backend it runs on sample data in the browser; with `VITE_API_URL` it uses [ReCircle_BE](https://github.com/jnuxvku/ReCircle_BE).
+Built with Vite, React, TypeScript, and react-router-dom (HashRouter). Mobile width (390px) is the baseline; from 768px up it switches to a top nav, side margins (content up to 1240px) and two-column views. Without a backend it runs on sample data in the browser; with `VITE_API_URL` it uses [ReCircle_BE](https://github.com/jnuxvku/ReCircle_BE).
 
 ### Run
 

@@ -53,7 +53,7 @@ export function LiveMap({ markers = [], line, circle, fit, interactive = true, z
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
     }).addTo(m)
-    if (interactive && window.matchMedia('(min-width: 1024px)').matches) L.control.zoom({ position: 'bottomright' }).addTo(m)
+    if (interactive && window.matchMedia('(min-width: 768px)').matches) L.control.zoom({ position: 'bottomright' }).addTo(m)
     m.fitBounds(DEFAULT_BOUNDS, { animate: false })
     layer.current = L.layerGroup().addTo(m)
     map.current = m

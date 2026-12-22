@@ -243,7 +243,6 @@ export function Screen({
   tabs = true,
   topnav = true,
   noLang = false,
-  wide = false,
   footer,
   dark = false,
   children,
@@ -257,7 +256,6 @@ export function Screen({
   tabs?: boolean
   topnav?: boolean
   noLang?: boolean
-  wide?: boolean
   footer?: ReactNode
   dark?: boolean
   children: ReactNode
@@ -269,7 +267,7 @@ export function Screen({
   const goBack = () => (onBack ? onBack() : nav(-1))
   const hasHeader = title !== undefined || back || close || right
   return (
-    <div className={`shell${wide ? ' wide' : ''}`}>
+    <div className="shell">
       {topnav && <TopNav />}
       <main className={`screen${tabs ? ' with-tabs' : ''}${dark ? ' dark' : ''} ${className}`} key={loc.pathname}>
         {hasHeader && (

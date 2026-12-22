@@ -74,7 +74,7 @@ export function MyShares() {
         <button type="button" className={tab === 'active' ? 'on' : ''} onClick={() => setTab('active')}>{t('shares.active', { n: active.length })}</button>
         <button type="button" className={tab === 'done' ? 'on' : ''} onClick={() => setTab('done')}>{t('shares.done', { n: done.length })}</button>
       </div>
-      <div className="stack">
+      <div className="stack cards">
         {list.length === 0 && <p className="muted center pad">{t('shares.empty')}</p>}
         {list.map((p) => (
           <article key={p.id} className="card share" onClick={() => (tab === 'done' ? nav(`/picked-up/${p.id}`) : undefined)}>
@@ -158,28 +158,34 @@ export function PickedUp() {
         </>
       }
     >
-      {role === 'collector' && <p className="preview-tag">{t('picked.preview')}</p>}
-      <div className="big-check"><Check size={40} /></div>
-      <h2 className="center">{t('picked.title')}</h2>
-      <p className="center muted">{t('picked.body', { name: k.collector, item: postTitle(p, t), t: when })}</p>
-      <div className="grid2">
-        <div className="stat center"><b className="green big">{kg} kg</b><small className="muted">{t('picked.recycled')}</small></div>
-        <div className="stat center"><b className="green big">{co2} kg</b><small className="muted">{t('picked.co2')}</small></div>
-      </div>
-      <p className="muted center small">{t(final ? 'picked.noteFinal' : 'picked.note')}</p>
-      <div className="card">
-        <b>{t('picked.goes')}</b>
-        <div className="timeline">
-          <div><span className="ic on"><HomeIcon size={14} /></span><span><b>{t('picked.s1')}</b><small className="muted block">{t('picked.s1s', { t: when })}</small></span></div>
-          <div><span className="ic on"><Truck size={14} /></span><span><b>{k.collector}</b><small className="muted block">{t('picked.s2s')}</small></span></div>
-          <div><span className={`ic${final ? ' on' : ''}`}><Recycle size={14} /></span><span><b>{t('picked.s3')}</b><small className="muted block">{t('picked.s3s')}</small></span></div>
+      <div className="cols">
+        <div className="col">
+          {role === 'collector' && <p className="preview-tag">{t('picked.preview')}</p>}
+          <div className="big-check"><Check size={40} /></div>
+          <h2 className="center">{t('picked.title')}</h2>
+          <p className="center muted">{t('picked.body', { name: k.collector, item: postTitle(p, t), t: when })}</p>
+          <div className="grid2">
+            <div className="stat center"><b className="green big">{kg} kg</b><small className="muted">{t('picked.recycled')}</small></div>
+            <div className="stat center"><b className="green big">{co2} kg</b><small className="muted">{t('picked.co2')}</small></div>
+          </div>
+          <p className="muted center small">{t(final ? 'picked.noteFinal' : 'picked.note')}</p>
         </div>
-      </div>
-      <p className="label">{t('picked.thanks', { name: k.collector })}</p>
-      <div className="chips">
-        {(['onTime', 'friendly', 'careful'] as const).map((tag) => (
-          <Chip key={tag} active={k.thanks === tag} disabled={role !== 'resident' || busy} onClick={() => void act('resident', () => api.thank('resident', p.id, tag))}>{t(`picked.${tag}`)}</Chip>
-        ))}
+        <div className="col">
+          <div className="card">
+            <b>{t('picked.goes')}</b>
+            <div className="timeline">
+              <div><span className="ic on"><HomeIcon size={14} /></span><span><b>{t('picked.s1')}</b><small className="muted block">{t('picked.s1s', { t: when })}</small></span></div>
+              <div><span className="ic on"><Truck size={14} /></span><span><b>{k.collector}</b><small className="muted block">{t('picked.s2s')}</small></span></div>
+              <div><span className={`ic${final ? ' on' : ''}`}><Recycle size={14} /></span><span><b>{t('picked.s3')}</b><small className="muted block">{t('picked.s3s')}</small></span></div>
+            </div>
+          </div>
+          <p className="label">{t('picked.thanks', { name: k.collector })}</p>
+          <div className="chips">
+            {(['onTime', 'friendly', 'careful'] as const).map((tag) => (
+              <Chip key={tag} active={k.thanks === tag} disabled={role !== 'resident' || busy} onClick={() => void act('resident', () => api.thank('resident', p.id, tag))}>{t(`picked.${tag}`)}</Chip>
+            ))}
+          </div>
+        </div>
       </div>
     </Screen>
   )
@@ -202,48 +208,54 @@ export function Impact() {
       right={<span className="pill-sel">{t('impact.period')} <ChevronDown size={14} /></span>}
       className="impact"
     >
-      <section className="co2-card">
-        <small><Leaf size={13} /> {t('impact.co2')}</small>
-        <p className="co2-num">{impact.co2.toFixed(1)}<span> kg</span></p>
-        <small>{t('impact.calc')}</small>
-        <small className={`co2-state${impact.confirmed ? ' ok' : ''}`}>{impact.confirmed ? <><Check size={12} /> {t('impact.confNote')}</> : t('impact.estNote')}</small>
-      </section>
-      <div className="grid3">
-        <div className="stat"><b>{items}</b><small className="muted">{t('impact.items')}</small></div>
-        <div className="stat"><b>{impact.kg} kg</b><small className="muted">{t('impact.recycled')}</small></div>
-        <div className="stat"><b>{impact.points}</b><small className="muted">{t('impact.points')}</small></div>
-      </div>
-      <div className="card">
-        <div className="row between"><b>{t('impact.weekly')}</b><small className="muted">kg</small></div>
-        <div className="bars" role="img" aria-label={t('impact.weekly')}>
-          {weekly.map((v, i) => (
-            <span key={i} className="bar-col">
-              {i === weekly.length - 1 && <small className="green">{v}</small>}
-              <i className={i === weekly.length - 1 ? 'cur' : ''} style={{ height: `${Math.max(10, (v / maxW) * 100)}%` }} />
-              <small className="muted">W{i + 1}</small>
-            </span>
-          ))}
-        </div>
-      </div>
-      <p className="label">{t('impact.byMaterial')}</p>
-      <ul className="mats">
-        {mats.map((m) => (
-          <li key={m.key}>
-            <div className="row between"><span>{t(m.key)}</span><b>{m.kg} kg</b></div>
-            <div className="bar"><i style={{ width: `${(m.kg / maxM) * 100}%` }} /></div>
-          </li>
-        ))}
-      </ul>
-      <div className="demo-tools">
-        <div className="row between">
-          <small className="muted">{t('role.switch')}</small>
-          <div className="seg slim">
-            <button type="button" className={role === 'resident' ? 'on' : ''} onClick={() => setRole('resident')}><User size={13} /> {t('role.resident')}</button>
-            <button type="button" className={role === 'collector' ? 'on' : ''} onClick={() => setRole('collector')}><Truck size={13} /> {t('role.collector')}</button>
+      <div className="cols">
+        <div className="col">
+          <section className="co2-card">
+            <small><Leaf size={13} /> {t('impact.co2')}</small>
+            <p className="co2-num">{impact.co2.toFixed(1)}<span> kg</span></p>
+            <small>{t('impact.calc')}</small>
+            <small className={`co2-state${impact.confirmed ? ' ok' : ''}`}>{impact.confirmed ? <><Check size={12} /> {t('impact.confNote')}</> : t('impact.estNote')}</small>
+          </section>
+          <div className="grid3">
+            <div className="stat"><b>{items}</b><small className="muted">{t('impact.items')}</small></div>
+            <div className="stat"><b>{impact.kg} kg</b><small className="muted">{t('impact.recycled')}</small></div>
+            <div className="stat"><b>{impact.points}</b><small className="muted">{t('impact.points')}</small></div>
+          </div>
+          <div className="card">
+            <div className="row between"><b>{t('impact.weekly')}</b><small className="muted">kg</small></div>
+            <div className="bars" role="img" aria-label={t('impact.weekly')}>
+              {weekly.map((v, i) => (
+                <span key={i} className="bar-col">
+                  {i === weekly.length - 1 && <small className="green">{v}</small>}
+                  <i className={i === weekly.length - 1 ? 'cur' : ''} style={{ height: `${Math.max(10, (v / maxW) * 100)}%` }} />
+                  <small className="muted">W{i + 1}</small>
+                </span>
+              ))}
+            </div>
           </div>
         </div>
-        <button type="button" className="link" onClick={() => nav('/admin')}>{t('impact.admin')}</button>
-        <button type="button" className="link" onClick={resetDemo}>{t('common.resetDemo')}</button>
+        <div className="col">
+          <p className="label">{t('impact.byMaterial')}</p>
+          <ul className="mats">
+            {mats.map((m) => (
+              <li key={m.key}>
+                <div className="row between"><span>{t(m.key)}</span><b>{m.kg} kg</b></div>
+                <div className="bar"><i style={{ width: `${(m.kg / maxM) * 100}%` }} /></div>
+              </li>
+            ))}
+          </ul>
+          <div className="demo-tools">
+            <div className="row between">
+              <small className="muted">{t('role.switch')}</small>
+              <div className="seg slim">
+                <button type="button" className={role === 'resident' ? 'on' : ''} onClick={() => setRole('resident')}><User size={13} /> {t('role.resident')}</button>
+                <button type="button" className={role === 'collector' ? 'on' : ''} onClick={() => setRole('collector')}><Truck size={13} /> {t('role.collector')}</button>
+              </div>
+            </div>
+            <button type="button" className="link" onClick={() => nav('/admin')}>{t('impact.admin')}</button>
+            <button type="button" className="link" onClick={resetDemo}>{t('common.resetDemo')}</button>
+          </div>
+        </div>
       </div>
     </Screen>
   )
@@ -278,7 +290,7 @@ export function Admin() {
         <button type="button" className={tab === 'user' ? 'on' : ''} onClick={() => setTab('user')}>{t('admin.tUser')}</button>
         <button type="button" className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>{t('admin.tAll')}</button>
       </div>
-      <div className="stack">
+      <div className="stack cards">
         {queue && visible.length === 0 && <p className="muted center pad">{t('admin.empty')}</p>}
         {visible.map((c) => {
           const relabel = c.confidence < 70 && !c.answered
@@ -344,38 +356,44 @@ export function Guide() {
   )
   return (
     <Screen back title={t('guide.title')} tabs={false} footer={<Btn onClick={() => nav('/map?dropoff=1')}>{t('guide.showMap')}</Btn>}>
-      <div className="searchbar light"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('guide.search')} aria-label={t('guide.search')} /><button type="button" className="icon-btn bare" onClick={() => nav('/snap')} aria-label="Camera"><Camera size={18} /></button></div>
-      <div className="grid3">
-        {tile('rec', 'cat.recyclable', 'guide.recSub')}
-        {tile('food', 'cat.food', 'guide.foodSub')}
-        {tile('oth', 'cat.other', 'guide.otherSub')}
+      <div className="cols">
+        <div className="col">
+          <div className="searchbar light"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('guide.search')} aria-label={t('guide.search')} /><button type="button" className="icon-btn bare" onClick={() => nav('/snap')} aria-label="Camera"><Camera size={18} /></button></div>
+          <div className="grid3">
+            {tile('rec', 'cat.recyclable', 'guide.recSub')}
+            {tile('food', 'cat.food', 'guide.foodSub')}
+            {tile('oth', 'cat.other', 'guide.otherSub')}
+          </div>
+          <p className="label">{t('guide.confusing')}</p>
+          <div className="chips wrap">
+            {(['guide.c1', 'guide.c2', 'guide.c3', 'guide.c4', 'guide.c5', 'guide.c6', 'guide.c7', 'guide.c8'] as const).map((k) => (
+              <button key={k} type="button" className={`chip${q === t(k) ? ' active' : ''}`} onClick={() => setQ(q === t(k) ? '' : t(k))}>{t(k)}</button>
+            ))}
+          </div>
+        </div>
+        <div className="col">
+          <div className="row between"><p className="label">{t('guide.common')}</p><small className="muted">{t('guide.commonNote')}</small></div>
+          <ul className="common">
+            {items?.length === 0 && <li className="muted">{t('guide.noResult')}</li>}
+            {items?.map((c) => (
+              <li key={c.id}>
+                <span className="thumb xs"><MaterialIcon material={c.material} size={16} /></span>
+                <span className="grow"><b>{c.name}</b><small className="muted block">{c.tip}</small></span>
+                <CatBadge cat={c.cat} />
+              </li>
+            ))}
+          </ul>
+          <div className="row between"><p className="label">{t('guide.dropoff')}</p><small className="muted">{t('common.sample')}</small></div>
+          <ul className="common">
+            {(['d1', 'd2'] as const).map((d) => (
+              <li key={d}>
+                <span className="thumb xs"><Search size={14} /></span>
+                <span className="grow"><b>{t(`guide.${d}` as Key)}</b><small className="muted block">{t(`guide.${d}s` as Key)}</small></span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <p className="label">{t('guide.confusing')}</p>
-      <div className="chips wrap">
-        {(['guide.c1', 'guide.c2', 'guide.c3', 'guide.c4', 'guide.c5', 'guide.c6', 'guide.c7', 'guide.c8'] as const).map((k) => (
-          <button key={k} type="button" className={`chip${q === t(k) ? ' active' : ''}`} onClick={() => setQ(q === t(k) ? '' : t(k))}>{t(k)}</button>
-        ))}
-      </div>
-      <div className="row between"><p className="label">{t('guide.common')}</p><small className="muted">{t('guide.commonNote')}</small></div>
-      <ul className="common">
-        {items?.length === 0 && <li className="muted">{t('guide.noResult')}</li>}
-        {items?.map((c) => (
-          <li key={c.id}>
-            <span className="thumb xs"><MaterialIcon material={c.material} size={16} /></span>
-            <span className="grow"><b>{c.name}</b><small className="muted block">{c.tip}</small></span>
-            <CatBadge cat={c.cat} />
-          </li>
-        ))}
-      </ul>
-      <div className="row between"><p className="label">{t('guide.dropoff')}</p><small className="muted">{t('common.sample')}</small></div>
-      <ul className="common">
-        {(['d1', 'd2'] as const).map((d) => (
-          <li key={d}>
-            <span className="thumb xs"><Search size={14} /></span>
-            <span className="grow"><b>{t(`guide.${d}` as Key)}</b><small className="muted block">{t(`guide.${d}s` as Key)}</small></span>
-          </li>
-        ))}
-      </ul>
     </Screen>
   )
 }
