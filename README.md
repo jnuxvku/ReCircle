@@ -31,8 +31,8 @@ Team 2 (VOLT) project for the JNU-VKU CoLab Net-Zero hackathon.
 
 | Area | Status | Location |
 |---|---|---|
-| Frontend (web app) | Implemented (sample data) | Repository root |
-| Backend | Planned | |
+| Frontend (web app) | Implemented | Repository root |
+| Backend (Spring Boot) | Implemented, demo accounts only | [ReCircle_BE](https://github.com/jnuxvku/ReCircle_BE) |
 | AI classification model | Planned | |
 | Data (item rule table, factors) | Planned | |
 
@@ -40,7 +40,7 @@ The design follows Easeul's Figma (ReCircle — Mobile UI). Progress and remaini
 
 ## Frontend
 
-Built with Vite, React, TypeScript, and react-router-dom (HashRouter). Mobile width (390px) is the baseline; at 1024px and up the layout switches to a top nav and two-column views. All data is sample data until the backend and AI are connected.
+Built with Vite, React, TypeScript, and react-router-dom (HashRouter). Mobile width (390px) is the baseline; at 1024px and up the layout switches to a top nav and two-column views. Without a backend it runs on sample data in the browser; with `VITE_API_URL` it uses [ReCircle_BE](https://github.com/jnuxvku/ReCircle_BE).
 
 ### Run
 
@@ -79,8 +79,8 @@ npm test         # unit and flow tests (Vitest)
 `/pickups` shows 14 (collector) or 17 (resident) depending on the role. The role is chosen on the first screen and can be switched at the bottom of the Impact screen.
 Demo shortcuts on the snap screen: `1` normal result, `2` AI unsure, `3` not for pickup.
 Maps use OpenStreetMap tiles (Leaflet), so the map needs an internet connection.
-Set `VITE_API_URL` to send photo classification to a backend; see `docs/API.md`.
-Demo state (posts, reservations, favorites, drop-off) is saved in the browser, and can be cleared with "Reset demo data" at the bottom of the Impact screen.
+To use the real backend, start ReCircle_BE and put `VITE_API_URL=http://localhost:8080` in `.env.local`; see `docs/API.md`.
+Without a backend, demo state is saved in the browser. "Reset demo data" at the bottom of the Impact screen clears it. **With a backend, the reset clears the server's data for everyone.**
 On the snap screen, the gallery button lets you pick a real photo to preview on the result screen (the AI result is still a sample).
 
 ### i18n (EN / VI / KO)
@@ -96,8 +96,9 @@ On the snap screen, the gallery button lets you pick a real photo to preview on 
 src/
   App.tsx            routing
   components.tsx     shared UI (headers, tab bar, language switcher, map)
-  store.tsx          app state (role, posts, reservations, pickups, drop-off, impact)
-  data.ts            sample data, CO2e factors
+  store.tsx          app state: loads from the API, runs changes, shows errors
+  api/               types.ts (what the app needs), http.ts (ReCircle_BE), local.ts (sample data)
+  data.ts            types, CO2e factors, sample places
   i18n/              translations
   screens/           screens
 ```
