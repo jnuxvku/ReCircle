@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Calendar, Check, ChevronRight, Gift, Heart, MapPin, Minus, Navigation, Plus, Receipt, Scale, Search, SlidersHorizontal, Truck, Camera } from 'lucide-react'
+import { Calendar, Check, ChevronRight, Gift, Heart, LocateFixed, MapPin, Minus, Navigation, Plus, Receipt, Scale, Search, SlidersHorizontal, Truck, X } from 'lucide-react'
 import { Btn, CatBadge, Chip, MapCanvas, MaterialIcon, Screen, Toast, dotHtml, pinHtml, useToast } from '../components'
-import { LiveMap, toLatLng, type MapMarker } from '../LiveMap'
-import { addDays, cleanDecimal, fromMinutes, splitByEstimate, toMinutes, today, weekday } from '../logic'
+import { LiveMap, toLatLng, type LatLng, type MapMarker } from '../LiveMap'
+import { PhotoPicker } from '../PhotoPicker'
+import { PlaceList, usePlaces } from '../places'
+import { addDays, cleanDecimal, fromMinutes, plain, splitByEstimate, toMinutes, today, weekday } from '../logic'
 import { useI18n } from '../i18n'
 import { useData, useStore } from '../store'
 import { agoText, dayText, distText, postDesc, postTitle } from '../helpers'
-import { api } from '../api'
-import { DEALER, DROPOFFS, ME, ROUTE_START, WINDOWS, co2Of, round1, type Sorted } from '../data'
+import { api, type Place, type Route } from '../api'
+import { DEALER, DROPOFFS, ROUTE_START, WINDOWS, co2Of, round1, type Sorted } from '../data'
 import type { Key } from '../i18n/en'
 
 /* 07 Map · Find pickups (+ drop-off layer) */
@@ -17,12 +19,25 @@ export function MapScreen() {
   const nav = useNavigate()
   const [params] = useSearchParams()
   const dropMode = params.get('dropoff') === '1'
-  const { selected, setSelected, act, busy } = useStore()
+  const { selected, setSelected, act, busy, me, locate } = useStore()
+  const { text: note, show } = useToast()
+  const [q, setQ] = useState('')
+  const [place, setPlace] = useState<Place | null>(null)
+  const [center, setCenter] = useState<LatLng | null>(null)
+  const [located, setLocated] = useState(0)
+  useEffect(() => {
+    if (located) setCenter([me.lat, me.lng])
+  }, [located, me])
+  const found = usePlaces(place ? '' : q)
   const { feed } = useData()
   const [filter, setFilter] = useState<'all' | 'recyclable' | 'food' | 'other' | '2kg' | 'now' | 'near'>('all')
   const [moreFilters, setMoreFilters] = useState(false)
   const [focus, setFocus] = useState<string>('p2')
-  const shown = feed.filter((p) => (filter === 'all' ? true : filter === 'recyclable' || filter === 'food' || filter === 'other' ? p.cat === filter : filter === '2kg' ? p.kg >= 2 : filter === 'near' ? p.distM <= 1000 : p.status === 'posted'))
+  const needle = place ? '' : plain(q.trim())
+  const matches = (p: (typeof feed)[number]) => plain(`${postTitle(p, t)} ${p.area}`).includes(needle)
+  // text that matches no post is a place search: keep the pins while the places load
+  const byText = needle !== '' && feed.some(matches)
+  const shown = feed.filter((p) => !byText || matches(p)).filter((p) => (filter === 'all' ? true : filter === 'recyclable' || filter === 'food' || filter === 'other' ? p.cat === filter : filter === '2kg' ? p.kg >= 2 : filter === 'near' ? p.distM <= 1000 : p.status === 'posted'))
   const chosen = feed.filter((p) => selected.includes(p.id) && p.status === 'posted')
   const kg = round1(chosen.reduce((s, p) => s + p.kg, 0))
   const km = round1(chosen.length * 0.8)
@@ -32,7 +47,11 @@ export function MapScreen() {
       // new stops go after the ones already planned for today, 15 minutes apart
       const planned = (await api.pickups('collector')).filter((p) => p.date === today())
       const last = Math.max(17 * 60 + 15, ...planned.map((p) => toMinutes(p.time)))
-      for (const [i, p] of chosen.entries()) {
+      const from = planned.length ? toLatLng(planned[planned.length - 1].post) : toLatLng(ROUTE_START)
+      // without the map service, keep the order the pins were tapped in
+      const best = await api.route([from, ...chosen.map(toLatLng), toLatLng(DEALER)], true).catch(() => null)
+      const ordered = best ? best.order.slice(1, -1).map((i) => chosen[i - 1]) : chosen
+      for (const [i, p] of ordered.entries()) {
         await api.reserve('collector', p.id, { date: today(), time: fromMinutes(Math.min(last + 15 * (i + 1), 23 * 60 + 45)) })
       }
     })
@@ -42,7 +61,7 @@ export function MapScreen() {
   const markers: MapMarker[] = dropMode
     ? [
         ...DROPOFFS.map((d) => ({ id: d.id, at: toLatLng(d), html: dotHtml('dropoff'), label: t(d.nameKey) })),
-        { id: 'me', at: toLatLng(ME), html: dotHtml('me') },
+        { id: 'me', at: toLatLng(me), html: dotHtml('me') },
       ]
     : [
         ...shown.map((p) => ({
@@ -55,12 +74,13 @@ export function MapScreen() {
             if (p.status === 'posted' && p.owner === 'other') setSelected(selected.includes(p.id) ? selected.filter((x) => x !== p.id) : [...selected, p.id])
           },
         })),
-        { id: 'me', at: toLatLng(ME), html: dotHtml('me') },
+        { id: 'me', at: toLatLng(me), html: dotHtml('me') },
       ]
   return (
     <Screen className="mapscreen" footer={undefined}>
       <div className="map-top">
-        <div className="searchbar"><Search size={18} /><span>{t('map.search')}</span><button type="button" className={`icon-btn bare${moreFilters ? ' on' : ''}`} aria-pressed={moreFilters} aria-label="Filters" onClick={() => setMoreFilters((v) => !v)}><SlidersHorizontal size={18} /></button></div>
+        <div className="searchbar"><Search size={18} /><input value={q} placeholder={t('map.search')} aria-label={t('map.search')} onChange={(e) => { setQ(e.target.value); setPlace(null) }} />{q && <button type="button" className="icon-btn bare" aria-label={t('common.close')} onClick={() => { setQ(''); setPlace(null); setCenter(null) }}><X size={18} /></button>}<button type="button" className={`icon-btn bare${moreFilters ? ' on' : ''}`} aria-pressed={moreFilters} aria-label="Filters" onClick={() => setMoreFilters((v) => !v)}><SlidersHorizontal size={18} /></button></div>
+        {!place && q.trim().length > 1 && <PlaceList found={found} onPick={(p) => { setPlace(p); setQ(p.name); setCenter(toLatLng(p)) }} />}
         {dropMode ? (
           <p className="map-hint"><MapPin size={14} /> {t('map.dropoffTitle')}</p>
         ) : (
@@ -80,7 +100,15 @@ export function MapScreen() {
         )}
       </div>
       <MapCanvas className="map-full">
-        <LiveMap markers={markers} />
+        <LiveMap markers={place ? [...markers, { id: 'place', at: toLatLng(place), html: dotHtml('dropoff'), label: place.name }] : markers} fit={center ? [center] : undefined} />
+        <button
+          type="button"
+          className="locate"
+          aria-label={t('loc.find')}
+          onClick={() => void locate().then((problem) => (problem ? show(t(problem)) : setLocated((n) => n + 1)))}
+        >
+          <LocateFixed size={20} />
+        </button>
         <div className="map-bottom">
           {dropMode ? (
             DROPOFFS.map((d) => (
@@ -121,6 +149,7 @@ export function MapScreen() {
           )}
         </div>
       </MapCanvas>
+      <Toast text={note} />
     </Screen>
   )
 }
@@ -271,12 +300,32 @@ export function RouteScreen() {
   const { t } = useI18n()
   const nav = useNavigate()
   const { routeStops, routeKm, routeMin } = useStore()
+  const [road, setRoad] = useState<{ key: string; route: Route; optimized: boolean } | null>(null)
   const totalKg = round1(routeStops.reduce((s, r) => s + r.kg, 0))
   const totalCo2 = round1(routeStops.reduce((s, r) => s + co2Of(r.post.material, r.kg), 0))
   const next = routeStops.find((r) => !r.done)
   const start = toLatLng(ROUTE_START)
   const end = toLatLng(DEALER)
-  const routeLine = [start, ...routeStops.map((r) => toLatLng(r.post)), end]
+  const points = [start, ...routeStops.map((r) => toLatLng(r.post)), end]
+  const key = JSON.stringify(points)
+  useEffect(() => {
+    const at = JSON.parse(key) as LatLng[]
+    if (at.length < 3) return
+    let current = true
+    // the stops have agreed times, so they stay in time order even when another order is shorter
+    const load = async () => {
+      const best = await api.route(at, true)
+      const optimized = best.order.every((x, i) => x === i)
+      const route = optimized ? best : await api.route(at, false)
+      if (current) setRoad({ key, route, optimized })
+    }
+    load().catch(() => {}) // straight lines and the rough estimate stay on screen
+    return () => {
+      current = false
+    }
+  }, [key])
+  const now = road?.key === key ? road : null
+  const routeLine = now?.route.line ?? points
   const routeMarkers: MapMarker[] = [
     { id: 'start', at: start, html: dotHtml('start') },
     ...routeStops.map((r, i) => ({ id: r.post.id, at: toLatLng(r.post), html: dotHtml('stop', i + 1) })),
@@ -286,15 +335,15 @@ export function RouteScreen() {
     <Screen back title="" tabs={false} topnav className="routescreen" footer={undefined}>
       <div className="route-grid">
         <MapCanvas className="route-map">
-          <LiveMap markers={routeMarkers} line={routeLine} fit={routeLine} />
+          <LiveMap markers={routeMarkers} line={routeLine} fit={points} />
         </MapCanvas>
         <section className="route-sheet">
           <span className="grab" />
           <div className="row between">
             <h2>{t('route.title')}</h2>
-            <span className="badge-opt">{t('route.optimized')}</span>
+            {routeStops.length > 0 && <span className="badge-opt">{t(!now ? 'route.estimate' : now.optimized ? 'route.optimized' : 'route.byTime')}</span>}
           </div>
-          <small className="muted">{t('route.summary', { n: routeStops.length, km: routeKm, min: routeMin })}</small>
+          <small className="muted">{t('route.summary', { n: routeStops.length, km: now?.route.km ?? routeKm, min: now?.route.min ?? routeMin })}</small>
           {routeStops.length === 0 && <p className="muted">{t('route.empty')}</p>}
           <ol className="stops">
             {routeStops.map((r, i) => (
@@ -376,7 +425,7 @@ export function CompletePickup() {
   const [kg, setKg] = useState<number>(p?.kg ?? 0.4)
   const [scale, setScale] = useState(false)
   const [sorted, setSorted] = useState<Sorted>('yes')
-  const [photo, setPhoto] = useState(true)
+  const [photos, setPhotos] = useState<string[]>([])
   const { text, show } = useToast()
   if (!p) return <Screen back title="">—</Screen>
   const presets: { label: string; kg: number; sub?: Key }[] = [
@@ -396,7 +445,7 @@ export function CompletePickup() {
           <Btn
             disabled={busy || p.pickup?.status !== 'confirmed'}
             onClick={async () => {
-              if (await act('collector', () => api.completePickup('collector', p.id, { kg, scaleUsed: scale, sorted }))) nav(`/picked-up/${p.id}`, { replace: true })
+              if (await act('collector', () => api.completePickup('collector', p.id, { kg, scaleUsed: scale, sorted, photos }))) nav(`/picked-up/${p.id}`, { replace: true })
             }}
           >
             {t('complete.submit')}
@@ -412,13 +461,7 @@ export function CompletePickup() {
             <span><b>{postTitle(p, t)}</b><small className="muted block">{p.giver} · {p.address ?? p.area}</small></span>
           </div>
           <p className="label">{t('complete.photo')}</p>
-          <div className="photos">
-            <button type="button" className={`ph${photo ? ' ai' : ''}`} onClick={() => setPhoto(!photo)} aria-pressed={photo}>
-              <MaterialIcon material={p.material} size={22} />
-              {photo && <span className="ph-ok"><Check size={10} /></span>}
-            </button>
-            <span className="ph"><Camera size={18} /><small>{t('complete.add')}</small></span>
-          </div>
+          <PhotoPicker photos={photos} onChange={setPhotos} />
           <div className="row between"><p className="label">{t('complete.weight')}</p><span className="pill-ai">{t('complete.aiEst', { kg: p.kg })}</span></div>
           <div className="presets">
             {presets.map((x) => (
@@ -459,7 +502,7 @@ export function DropOff() {
   const { act, busy } = useStore()
   const { pickups } = useData()
   const loads = pickups.filter((p) => p.status === 'completed' && p.finalKg === undefined).map((p) => ({ post: p.post, kg: p.kg ?? p.post.kg }))
-  const [receipt, setReceipt] = useState(false)
+  const [receipt, setReceipt] = useState<string[]>([])
   const est = round1(loads.reduce((s, r) => s + r.kg, 0))
   // text, not a number, so that "10." can be typed on the way to 10.5
   const [scaleText, setScaleText] = useState(String(round1(est * 1.07)))
@@ -476,7 +519,7 @@ export function DropOff() {
         <Btn
           disabled={busy || !loads.length || scaleKg < 0.01}
           onClick={async () => {
-            if (await act('collector', () => api.dropoff('collector', { scaleKg, postIds: loads.map((r) => r.post.id) }))) nav('/impact', { replace: true })
+            if (await act('collector', () => api.dropoff('collector', { scaleKg, postIds: loads.map((r) => r.post.id), receipt: receipt[0] }))) nav('/impact', { replace: true })
           }}
         >
           {t('drop.confirm')}
@@ -504,9 +547,10 @@ export function DropOff() {
             <small className="muted">{t('drop.est', { kg: est })}</small>
           </div>
           <div className="row between">
-            <button type="button" className={`chip${receipt ? ' active' : ''}`} onClick={() => setReceipt(!receipt)}><Receipt size={14} /> {t('drop.receipt')}</button>
+            <p className="label"><Receipt size={14} /> {t('drop.receipt')}</p>
             <small className="muted">{t('common.optional')}</small>
           </div>
+          <PhotoPicker photos={receipt} onChange={setReceipt} max={1} maxSide={1280} />
         </div>
         <div className="col">
           <div className="row between"><p className="label">{t('drop.split', { n: loads.length })}</p><small className="muted">{t('drop.estFinal')}</small></div>

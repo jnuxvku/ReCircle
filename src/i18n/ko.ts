@@ -184,7 +184,6 @@ const ko: Dict = {
 
   'complete.stop': '{n}곳 중 {i}번째',
   'complete.photo': '1. 수거한 물품 사진',
-  'complete.add': '추가',
   'complete.weight': '2. 무게',
   'complete.aiEst': 'AI 추정 {kg}kg',
   'complete.asEst': '추정 그대로',
@@ -361,6 +360,16 @@ const ko: Dict = {
   'error.reserved': '다른 수거자가 먼저 예약했어요.',
   'error.changed': '그사이 상태가 바뀌었어요. 최신 내용을 보여드려요.',
   'error.photo': '사용할 수 없는 사진이에요. JPEG나 PNG로 해보세요.',
+  'snap.noCamera': '카메라를 허용하거나, 버튼을 눌러 사진을 고르세요.',
+  'route.byTime': '수거 시간순',
+  'route.estimate': '대략적인 추정',
+  'write.spotPh': '도로명이나 건물 검색',
+  'write.spotPick': '목록에서 주소를 골라 주세요.',
+  'places.none': '다낭에서 찾은 장소가 없어요.',
+  'loc.find': '내 위치',
+  'loc.off': '위치를 확인할 수 없어요. 권한을 확인해 주세요.',
+  'loc.outside': '다낭 밖에 있어서 예시 위치를 사용해요.',
+  'error.map': '지도 서비스가 응답하지 않아요. 다시 시도해 주세요.',
   'error.generic': '문제가 생겼어요. 다시 시도해 주세요.',
 }
 

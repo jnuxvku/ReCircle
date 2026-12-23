@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, api, type ClassifyResult } from './api'
-import { round1, type Impact, type PickupWithPost, type Post, type Role } from './data'
+import { ME, round1, type Impact, type PickupWithPost, type Post, type Role } from './data'
 import type { Key } from './i18n/en'
-import { today } from './logic'
+import { distanceM, today } from './logic'
+import { inArea } from './api/public-maps'
 
 export type Draft = {
   cat: ClassifiedOk['cat']
@@ -49,6 +50,10 @@ type Store = {
   routeStops: { post: Post; time: string; kg: number; done: boolean }[]
   routeKm: number
   routeMin: number
+  /** the phone's position, or the sample one until the user shares it */
+  me: { lat: number; lng: number }
+  /** asks for the phone's position; the message to show when it cannot be used */
+  locate: () => Promise<Key | null>
   error: Key | null
   showError: (e: unknown) => void
   resetDemo: () => void
@@ -68,6 +73,7 @@ function savedRole(): Role {
 function errorKey(e: unknown): Key {
   const code = e instanceof ApiError ? e.code : ''
   if (code === 'NETWORK') return 'error.network'
+  if (code === 'MAP_UNAVAILABLE') return 'error.map'
   if (code === 'ALREADY_RESERVED') return 'error.reserved'
   if (code === 'INVALID_PHOTO' || code === 'PHOTO_TOO_LARGE') return 'error.photo'
   if (code === 'WRONG_STATUS' || code === 'NOT_FOUND') return 'error.changed'
@@ -76,7 +82,8 @@ function errorKey(e: unknown): Key {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [role, setRoleState] = useState<Role>(savedRole)
-  const [data, setData] = useState<Data | null>(null)
+  const [loaded, setData] = useState<Data | null>(null)
+  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [draft, setDraftState] = useState<Draft>(DEFAULT_DRAFT)
@@ -154,6 +161,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [role, showError],
   )
 
+  // the server measures from the sample position; with a real one, measure here
+  const data = useMemo(() => {
+    if (!loaded || !here) return loaded
+    const from = (p: Post): Post => ({ ...p, distM: distanceM(here, p) })
+    return { ...loaded, feed: loaded.feed.map(from), mine: loaded.mine.map(from), pickups: loaded.pickups.map((p) => ({ ...p, post: from(p.post) })) }
+  }, [loaded, here])
+
+  const locate = useCallback(
+    () =>
+      new Promise<Key | null>((resolve) => {
+        if (!navigator.geolocation) return resolve('loc.off')
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => {
+            // posts are all in Da Nang: from elsewhere, distances would be meaningless
+            if (!inArea(coords.latitude, coords.longitude)) return resolve('loc.outside')
+            setHere({ lat: coords.latitude, lng: coords.longitude })
+            resolve(null)
+          },
+          () => resolve('loc.off'),
+          { timeout: 10_000, maximumAge: 60_000 },
+        )
+      }),
+    [],
+  )
+
   const setDraft = useCallback((d: Partial<Draft>) => setDraftState((x) => ({ ...x, ...d })), [])
   const startDraft = useCallback((d: Draft | null) => setDraftState(d ?? DEFAULT_DRAFT), [])
 
@@ -202,6 +234,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     routeStops,
     routeKm: round1(routeStops.length * 1.35),
     routeMin: Math.max(0, routeStops.length * 9 - 1),
+    me: here ?? ME,
+    locate,
     error,
     showError,
     resetDemo,

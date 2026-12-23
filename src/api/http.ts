@@ -53,6 +53,8 @@ export function httpApi(base: string): Api {
     reviews: async () => reviewPhotos(await call<ReviewQueue>('GET', '/admin/reviews')),
     decideReview: async (id, body) => reviewPhotos(await call<ReviewQueue>('POST', `/admin/reviews/${at(id)}`, { body })),
     guide: (q, lang) => call('GET', `/guide/items?${new URLSearchParams({ q, lang })}`),
+    places: (q) => call('GET', `/places?${new URLSearchParams({ q })}`),
+    route: (points, optimize) => call('POST', '/route', { body: { points, optimize } }),
     reset: () => call('POST', '/demo/reset'),
   }
 

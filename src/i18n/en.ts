@@ -200,7 +200,6 @@ const en = {
   // complete pickup
   'complete.stop': 'Stop {i} of {n}',
   'complete.photo': '1. Photo of what you collected',
-  'complete.add': 'Add',
   'complete.weight': '2. Weight',
   'complete.aiEst': 'AI estimate {kg} kg',
   'complete.asEst': 'As estimated',
@@ -384,6 +383,16 @@ const en = {
   'error.reserved': 'Someone already reserved this one.',
   'error.changed': 'This has changed in the meantime. Here is the latest.',
   'error.photo': 'This photo cannot be used. Try a JPEG or PNG.',
+  'snap.noCamera': 'Allow the camera, or tap the button to choose a photo.',
+  'route.byTime': 'By pickup time',
+  'route.estimate': 'Rough estimate',
+  'write.spotPh': 'Search a street or building',
+  'write.spotPick': 'Pick your address from the list.',
+  'places.none': 'No places found in Da Nang.',
+  'loc.find': 'My location',
+  'loc.off': 'Could not get your location. Check the permission.',
+  'loc.outside': 'You are outside Da Nang, so the sample location is used.',
+  'error.map': 'Map search is not answering. Please try again.',
   'error.generic': 'Something went wrong. Please try again.',
 } as const
 

@@ -522,3 +522,17 @@ button.ph:disabled { opacity: 0.5; cursor: default; }
   .thumbs { margin: 0; }
   .notif-list li { padding: 16px; }
 }
+
+/* ---------- camera, place search, my location ---------- */
+.viewfinder video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.viewfinder video.on { opacity: 1; }
+.vf-off { position: absolute; bottom: 28px; left: 32px; right: 32px; text-align: center; font-size: 13px; color: #d5dadd; }
+.icon-btn.torch-on { color: #ffd54a; }
+.places { list-style: none; margin: 0; padding: 4px; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14); max-height: 280px; overflow-y: auto; }
+.places button { display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 6px 10px; text-align: left; border-radius: 8px; }
+.places button:hover { background: var(--surface); }
+.places svg { flex: none; color: var(--green); }
+.places .none { padding: 10px; font-size: 13px; }
+.address label { display: contents; }
+.address label > span { color: var(--muted); font-weight: 500; }
+.locate { position: absolute; right: 12px; top: 116px; z-index: 550; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2); display: grid; place-items: center; }

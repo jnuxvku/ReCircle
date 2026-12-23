@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Camera, Check, ChevronDown, CupSoda, Heart, Image as ImageIcon, Recycle, Search, Truck, Zap, Package, ShieldCheck } from 'lucide-react'
+import { Bell, Check, ChevronDown, CupSoda, Heart, Image as ImageIcon, Recycle, Search, Truck, Zap, Package, ShieldCheck } from 'lucide-react'
 import { Btn, CatBadge, Chip, LangSwitch, MapCanvas, MaterialIcon, Screen, ScanIcon, Toast, pinHtml, useToast } from '../components'
 import { LiveMap, toLatLng } from '../LiveMap'
+import { PhotoPicker } from '../PhotoPicker'
+import { AddressField, type Spot } from '../places'
+import { useCamera } from '../useCamera'
 import { useI18n } from '../i18n'
 import { useData, useStore, type Draft } from '../store'
 import { agoText, distText, fileToDataUrl, materialFor, materialText, postTitle } from '../helpers'
@@ -176,6 +179,7 @@ export function Snap() {
   const { setPhoto, startDraft, showError } = useStore()
   const fileRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
+  const camera = useCamera()
   const analyze = async (photo: string | null, hint: ClassifyHint = 'ok') => {
     if (busy) return
     setBusy(true)
@@ -211,12 +215,14 @@ export function Snap() {
       className="snap"
       close="/home"
       title={t('snap.title')}
-      right={<button type="button" className="icon-btn" aria-label="Flash"><Zap size={20} /></button>}
+      right={camera.hasTorch && <button type="button" className={`icon-btn${camera.torch ? ' torch-on' : ''}`} aria-label="Flash" aria-pressed={camera.torch} onClick={() => void camera.toggleTorch()}><Zap size={20} /></button>}
     >
       <div className="viewfinder">
+        <video ref={camera.video} className={camera.state === 'on' ? 'on' : ''} muted playsInline />
         <span className="vf-pill"><ScanIcon size={14} /> {t('snap.hint')}</span>
         <span className="corner tl" /><span className="corner tr" /><span className="corner bl" /><span className="corner br" />
-        <CupSoda size={120} strokeWidth={1.2} className="vf-ic" />
+        {camera.state !== 'on' && <CupSoda size={120} strokeWidth={1.2} className="vf-ic" />}
+        {camera.state === 'off' && <p className="vf-off">{t('snap.noCamera')}</p>}
       </div>
       <p className="snap-tip">{t('snap.tip')}</p>
       <div className="shutter-row">
@@ -233,7 +239,11 @@ export function Snap() {
           }}
         />
         <button type="button" className="sq-btn" onClick={() => fileRef.current?.click()} aria-label="Gallery"><ImageIcon size={22} /></button>
-        <button type="button" className="shutter" onClick={() => void analyze(null)} aria-label="Shutter" disabled={busy} />
+        <button type="button" className="shutter" onClick={() => {
+          const shot = camera.capture()
+          if (shot) void analyze(shot)
+          else fileRef.current?.click()
+        }} aria-label="Shutter" disabled={busy} />
         <button type="button" className="sq-btn" onClick={() => nav('/guide')} aria-label="Sorting guide"><Recycle size={22} /></button>
       </div>
       <p className="snap-demo">{t('snap.demo')}</p>
@@ -412,8 +422,7 @@ export function NotForPickup() {
 export function WritePost() {
   const { t } = useI18n()
   const nav = useNavigate()
-  const { draft, setDraft, startDraft, act, busy, photo, setPhoto, showError } = useStore()
-  const photoInput = useRef<HTMLInputElement>(null)
+  const { draft, setDraft, startDraft, act, busy, photo, setPhoto } = useStore()
   const [photos, setPhotos] = useState<string[]>(() => (photo ? [photo] : []))
   const cycle: Cat[] = ['recyclable', 'food', 'other']
   const [title, setTitle] = useState(draft.itemKey === 'result.item' ? t('post.p1.title') : itemText(draft, t))
@@ -421,8 +430,8 @@ export function WritePost() {
   const [qty, setQty] = useState(String(draft.qty))
   const [kg, setKg] = useState(String(draft.kg))
   const [win, setWin] = useState(0)
-  const [spot, setSpot] = useState(0)
-  const valid = title.trim() !== '' && Number(qty) >= 1 && Number(kg) >= 0.01
+  const [spot, setSpot] = useState<Spot | null>(SPOTS[0])
+  const valid = spot !== null && title.trim() !== '' && Number(qty) >= 1 && Number(kg) >= 0.01
   return (
     <Screen
       tabs={false}
@@ -432,7 +441,8 @@ export function WritePost() {
         <Btn
           disabled={!valid || busy}
           onClick={async () => {
-            const body = { title: title.trim(), cat: draft.cat, material: draft.material, qty: Number(qty), kg: Number(kg), windowIdx: win, door, photos, ...SPOTS[spot] }
+            if (!spot) return
+            const body = { title: title.trim(), cat: draft.cat, material: draft.material, qty: Number(qty), kg: Number(kg), windowIdx: win, door, photos, ...spot }
             if (!(await act('resident', () => api.createPost('resident', body)))) return
             startDraft(null)
             setPhoto(null)
@@ -445,36 +455,9 @@ export function WritePost() {
     >
       <div className="cols">
         <div className="col">
-          <div className="photos">
-            <input
-              ref={photoInput}
-              type="file"
-              accept="image/*"
-              multiple
-              hidden
-              onChange={async (ev) => {
-                const files = Array.from(ev.target.files ?? []).slice(0, 5 - photos.length)
-                ev.target.value = ''
-                try {
-                  const next = await Promise.all(files.map((f) => fileToDataUrl(f)))
-                  setPhotos((p) => [...p, ...next].slice(0, 5))
-                } catch (e) {
-                  showError(e)
-                }
-              }}
-            />
-            <button type="button" className="ph" onClick={() => photoInput.current?.click()} disabled={photos.length >= 5} aria-label={t('write.addPhoto')}>
-              <Camera size={18} />
-              <small>{photos.length}/5</small>
-            </button>
-            {photos.length === 0 && <span className="ph ai"><span className="ai-mini">AI</span><MaterialIcon material={draft.material} size={22} /></span>}
-            {photos.map((src, i) => (
-              <span key={i} className="ph has-img">
-                <img src={src} alt="" />
-                <button type="button" className="ph-x" aria-label={t('write.removePhoto')} onClick={() => setPhotos((p) => p.filter((_, j) => j !== i))}>×</button>
-              </span>
-            ))}
-          </div>
+          <PhotoPicker photos={photos} onChange={setPhotos}>
+            <span className="ph ai"><span className="ai-mini">AI</span><MaterialIcon material={draft.material} size={22} /></span>
+          </PhotoPicker>
           <label className="field">
             <span>{t('write.fTitle')}</span>
             <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
@@ -505,12 +488,7 @@ export function WritePost() {
               {WINDOWS.map((w, i) => <option key={w.key} value={i}>{t(w.key)}</option>)}
             </select>
           </label>
-          <label className="field">
-            <span>{t('write.fSpot')}</span>
-            <select value={spot} onChange={(e) => setSpot(Number(e.target.value))}>
-              {SPOTS.map((x, i) => <option key={x.address} value={i}>{x.address}</option>)}
-            </select>
-          </label>
+          <AddressField label={t('write.fSpot')} spot={spot} onChange={setSpot} />
           <p className="note"><ShieldCheck size={14} /> {t('write.approx')}</p>
           <div className="row between toggle-row">
             <span><b>{t('write.door')}</b><small className="muted block">{t('write.doorSub')}</small></span>

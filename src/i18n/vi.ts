@@ -185,7 +185,6 @@ const vi: Dict = {
 
   'complete.stop': 'Điểm {i}/{n}',
   'complete.photo': '1. Ảnh đồ đã thu gom',
-  'complete.add': 'Thêm',
   'complete.weight': '2. Khối lượng',
   'complete.aiEst': 'AI ước tính {kg} kg',
   'complete.asEst': 'Như ước tính',
@@ -362,6 +361,16 @@ const vi: Dict = {
   'error.reserved': 'Đã có người đặt món này.',
   'error.changed': 'Thông tin vừa thay đổi. Đây là bản mới nhất.',
   'error.photo': 'Không dùng được ảnh này. Hãy thử JPEG hoặc PNG.',
+  'snap.noCamera': 'Hãy cho phép dùng camera, hoặc nhấn nút để chọn ảnh.',
+  'route.byTime': 'Theo giờ lấy',
+  'route.estimate': 'Ước tính sơ bộ',
+  'write.spotPh': 'Tìm tên đường hoặc tòa nhà',
+  'write.spotPick': 'Hãy chọn địa chỉ trong danh sách.',
+  'places.none': 'Không tìm thấy địa điểm nào ở Đà Nẵng.',
+  'loc.find': 'Vị trí của tôi',
+  'loc.off': 'Không lấy được vị trí. Hãy kiểm tra quyền truy cập.',
+  'loc.outside': 'Bạn đang ở ngoài Đà Nẵng nên ứng dụng dùng vị trí mẫu.',
+  'error.map': 'Dịch vụ bản đồ không phản hồi. Vui lòng thử lại.',
   'error.generic': 'Đã có lỗi. Vui lòng thử lại.',
 }
 
