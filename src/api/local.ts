@@ -1,7 +1,8 @@
 import { ME, co2Of, type Cat, type Impact, type Material, type Pickup, type Post, type Role, type ThanksTag } from '../data'
 import type { Key } from '../i18n/en'
-import { distanceM, round1, round2, splitByEstimate, today } from '../logic'
+import { distanceM, plain, round1, round2, splitByEstimate, today } from '../logic'
 import guideItems from './guide-items.json'
+import { publicPlaces, publicRoute } from './public-maps'
 import { ApiError, type Api, type ReviewItem } from './types'
 
 /**
@@ -66,8 +67,6 @@ function save(state: State) {
     }
   }
 }
-
-const plain = (s: string) => s.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC')
 
 export function localApi(): Api {
   let state = load()
@@ -172,12 +171,13 @@ export function localApi(): Api {
         p.pickup = undefined
         p.status = 'posted'
       }),
-    completePickup: (role, id, body) =>
+    // proof and receipt photos are records for the server only, so nothing is kept here
+    completePickup: (role, id, { kg, scaleUsed, sorted }) =>
       update(() => {
         const p = find(id)
         need(isCollector(p, role), 'NOT_YOURS')
         need(pickupOf(p).status === 'confirmed', 'WRONG_STATUS')
-        Object.assign(pickupOf(p), body, { status: 'completed', completedAt: new Date().toISOString() })
+        Object.assign(pickupOf(p), { kg, scaleUsed, sorted, status: 'completed', completedAt: new Date().toISOString() })
         p.status = 'pickedUp'
       }),
     thank: (role, id, tag: ThanksTag) =>
@@ -234,6 +234,8 @@ export function localApi(): Api {
         .filter((g) => (needle ? Object.values(g.name).some((n) => plain(n).includes(needle)) : g.common))
         .map((g) => ({ id: g.id, cat: g.cat as Cat, material: g.material as Material, name: g.name[lang], tip: g.tip[lang] }))
     },
+    places: publicPlaces,
+    route: publicRoute,
     reset: () =>
       update(() => {
         state = seed()

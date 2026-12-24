@@ -25,6 +25,10 @@ export type NewPost = {
 
 export type ReviewItem = { id: string; titleKey?: Key; photo?: string; confidence: number; cat: Cat; material: Material; answered: boolean }
 export type ReviewQueue = { pending: number; reviewed: number; accuracy: number; items: ReviewItem[] }
+export type LatLng = [number, number]
+export type Place = { name: string; area: string; lat: number; lng: number }
+/** `order` holds indexes into the points that were asked for; `line` follows the roads. */
+export type Route = { order: number[]; km: number; min: number; line: LatLng[] }
 export type GuideItem = { id: string; cat: Cat; material: Material; name: string; tip: string }
 
 /**
@@ -45,14 +49,18 @@ export interface Api {
   confirmPickup(role: Role, postId: string): Promise<unknown>
   reschedule(role: Role, postId: string, time: string): Promise<unknown>
   cancelPickup(role: Role, postId: string): Promise<unknown>
-  completePickup(role: Role, postId: string, body: { kg: number; scaleUsed: boolean; sorted: Sorted }): Promise<unknown>
+  completePickup(role: Role, postId: string, body: { kg: number; scaleUsed: boolean; sorted: Sorted; photos?: string[] }): Promise<unknown>
   thank(role: Role, postId: string, tag: ThanksTag): Promise<unknown>
-  dropoff(role: Role, body: { scaleKg: number; postIds: string[] }): Promise<unknown>
+  dropoff(role: Role, body: { scaleKg: number; postIds: string[]; receipt?: string }): Promise<unknown>
   impact(role: Role): Promise<Impact>
   sendToReviewer(body: { confidence: number; photo: string | null }): Promise<unknown>
   reviews(): Promise<ReviewQueue>
   decideReview(id: string, body: { correct: boolean; label?: Cat }): Promise<ReviewQueue>
   guide(q: string, lang: Lang): Promise<GuideItem[]>
+  /** places in and around Da Nang */
+  places(q: string): Promise<Place[]>
+  /** road route; the first and last points stay in place, `optimize` reorders those between */
+  route(points: LatLng[], optimize: boolean): Promise<Route>
   reset(): Promise<unknown>
 }
 

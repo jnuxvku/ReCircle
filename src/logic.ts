@@ -21,6 +21,9 @@ export function cleanDecimal(text: string): string {
   return rest.length ? `${head}.${rest.join('')}` : head
 }
 
+/** Lower case without accents, so "le duan" finds "Lê Duẩn". */
+export const plain = (s: string) => s.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC')
+
 /** Distance in metres, rounded to 50 m. */
 export function distanceM(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const rad = (d: number) => (d * Math.PI) / 180

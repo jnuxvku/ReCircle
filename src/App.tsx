@@ -13,12 +13,12 @@ function Pickups() {
 
 /** Shows loading or a retry button until the first load is done. */
 function NeedsData() {
-  const { data, loadError, reload } = useStore()
+  const { data, loadError, waking, reload } = useStore()
   const { t } = useI18n()
   if (data) return <Outlet />
   return (
     <Screen title="">
-      <p className="muted center pad" role="status">{t(loadError ? 'error.load' : 'common.loading')}</p>
+      <p className="muted center pad" role="status">{t(loadError ? 'error.load' : waking ? 'common.waking' : 'common.loading')}</p>
       {loadError && <Btn onClick={reload}>{t('error.retry')}</Btn>}
     </Screen>
   )
