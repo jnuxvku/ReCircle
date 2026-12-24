@@ -377,6 +377,7 @@ const en = {
   'admin.sent': 'Photo sent by a resident',
   'admin.empty': 'Nothing left to review here.',
   'common.loading': 'Loading…',
+  'common.waking': 'Waking up the server. The first visit can take a few minutes.',
   'error.load': 'Could not load the data.',
   'error.retry': 'Try again',
   'error.network': 'Could not reach the server. Check your connection.',

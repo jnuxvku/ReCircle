@@ -355,6 +355,7 @@ const vi: Dict = {
   'admin.sent': 'Ảnh do người dân gửi',
   'admin.empty': 'Không còn gì để duyệt.',
   'common.loading': 'Đang tải…',
+  'common.waking': 'Đang khởi động máy chủ. Lần đầu có thể mất vài phút.',
   'error.load': 'Không tải được dữ liệu.',
   'error.retry': 'Thử lại',
   'error.network': 'Không kết nối được máy chủ. Hãy kiểm tra mạng.',

@@ -30,6 +30,8 @@ type Store = {
   data: Data | null
   /** set when the last load failed */
   loadError: boolean
+  /** the first load is still trying to reach the server */
+  waking: boolean
   reload: () => void
   getPost: (id: string) => Post | undefined
   /**
@@ -59,6 +61,10 @@ type Store = {
   resetDemo: () => void
 }
 
+/** A free server sleeps when idle and needs a few minutes to wake, so the first load keeps trying. */
+const WAKE_MS = 5 * 60_000
+const RETRY_MS = 4_000
+
 const Ctx = createContext<Store | null>(null)
 const ROLE_KEY = 'recircle.role'
 
@@ -85,6 +91,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [loaded, setData] = useState<Data | null>(null)
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null)
   const [loadError, setLoadError] = useState(false)
+  const [waking, setWaking] = useState(false)
+  const hasData = useRef(false)
   const [busy, setBusy] = useState(false)
   const [draft, setDraftState] = useState<Draft>(DEFAULT_DRAFT)
   const [photo, setPhoto] = useState<string | null>(null)
@@ -103,13 +111,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async (as: Role) => {
     const n = ++latest.current
-    try {
+    const giveUp = Date.now() + WAKE_MS
+    setLoadError(false)
+    while (n === latest.current) try {
       const [feed, mine, pickups, impact] = await Promise.all([api.feed(as), api.myPosts(as), api.pickups(as), api.impact(as)])
       if (n !== latest.current) return // a newer load, maybe for the other role, has started
+      hasData.current = true
       setData({ feed, mine, pickups, impact })
       setLoadError(false)
-    } catch {
-      if (n === latest.current) setLoadError(true)
+      setWaking(false)
+      return
+    } catch (e) {
+      if (n !== latest.current) return
+      const retry = !hasData.current && e instanceof ApiError && (e.code === 'NETWORK' || e.code === 'UNKNOWN') && Date.now() < giveUp
+      setWaking(retry)
+      if (!retry) {
+        setLoadError(true)
+        return
+      }
+      await new Promise((r) => setTimeout(r, RETRY_MS))
     }
   }, [])
 
@@ -219,6 +239,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setRole,
     data,
     loadError,
+    waking,
     reload: () => void load(role),
     getPost,
     act,
